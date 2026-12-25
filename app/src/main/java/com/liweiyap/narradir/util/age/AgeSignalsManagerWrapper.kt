@@ -315,16 +315,18 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     }
 
     private fun getDialogMessageFromAgeSignalsErrorCode(errorCode: Int): String? {
+        val legalNote: String = mContext!!.getString(R.string.play_signals_legal_note)
+
         return when (errorCode) {
-            AgeSignalsErrorCode.API_NOT_AVAILABLE -> mContext!!.getString(R.string.api_not_available_dialog_msg)
-            AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND -> mContext!!.getString(R.string.playstore_not_found_dialog_msg)
-            AgeSignalsErrorCode.NETWORK_ERROR -> mContext!!.getString(R.string.network_error_dialog_msg)
-            AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND -> mContext!!.getString(R.string.playsvcs_not_found_dialog_msg)
-            AgeSignalsErrorCode.CANNOT_BIND_TO_SERVICE -> mContext!!.getString(R.string.cannot_bind_to_svc_dialog_msg)
-            AgeSignalsErrorCode.PLAY_STORE_VERSION_OUTDATED -> mContext!!.getString(R.string.playstore_outdated_dialog_msg)
-            AgeSignalsErrorCode.PLAY_SERVICES_VERSION_OUTDATED -> mContext!!.getString(R.string.playsvcs_outdated_dialog_msg)
-            AgeSignalsErrorCode.CLIENT_TRANSIENT_ERROR -> mContext!!.getString(R.string.client_transient_error_dialog_msg)
-            AgeSignalsErrorCode.INTERNAL_ERROR -> mContext!!.getString(R.string.internal_error_dialog_msg)
+            AgeSignalsErrorCode.API_NOT_AVAILABLE -> mContext!!.getString(R.string.api_not_available_dialog_msg, legalNote)
+            AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND -> mContext!!.getString(R.string.playstore_not_found_dialog_msg, legalNote)
+            AgeSignalsErrorCode.NETWORK_ERROR -> mContext!!.getString(R.string.network_error_dialog_msg, legalNote)
+            AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND -> mContext!!.getString(R.string.playsvcs_not_found_dialog_msg, legalNote)
+            AgeSignalsErrorCode.CANNOT_BIND_TO_SERVICE -> mContext!!.getString(R.string.cannot_bind_to_svc_dialog_msg, legalNote)
+            AgeSignalsErrorCode.PLAY_STORE_VERSION_OUTDATED -> mContext!!.getString(R.string.playstore_outdated_dialog_msg, legalNote)
+            AgeSignalsErrorCode.PLAY_SERVICES_VERSION_OUTDATED -> mContext!!.getString(R.string.playsvcs_outdated_dialog_msg, legalNote)
+            AgeSignalsErrorCode.CLIENT_TRANSIENT_ERROR -> mContext!!.getString(R.string.client_transient_error_dialog_msg, legalNote)
+            AgeSignalsErrorCode.INTERNAL_ERROR -> mContext!!.getString(R.string.internal_error_dialog_msg, legalNote)
             else -> null
         }
     }
