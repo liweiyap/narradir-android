@@ -25,9 +25,10 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     private var mAgeSignalsManager: AgeSignalsManager? = null
     private var mAccessRequest: AgeSignalsAccessRequest? = null
     private var mRequest: AgeSignalsRequest? = null
-    private var mUseCase: AgeSignalsUseCase = AgeSignalsUseCase.DEBUG_INTERNAL_ERROR
-    private val mNewUseCase: AgeSignalsUseCase = AgeSignalsUseCase.DEBUG_CANNOT_BIND_TO_SERVICE
+    private var mUseCase: AgeSignalsUseCase = AgeSignalsUseCase.DEBUG_CLIENT_TRANSIENT_ERROR
+    private val mNewUseCase: AgeSignalsUseCase = AgeSignalsUseCase.DEBUG_NETWORK_ERROR
     private var mIsResolved: Boolean = false
+    private var mIsShowingCountdown: Boolean = false
 
     private var mContext: Context?
     private var mFragmentManager: FragmentManager? = null
@@ -87,6 +88,10 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
         mUseCase = mNewUseCase
     }
 
+    fun isShowingCountdown(): Boolean {
+        return mIsShowingCountdown
+    }
+
     fun requestAgeSignals(doIgnoreOldDialog: Boolean, isRetryMax: Boolean) {
         if (mAccessRequest == null || mIsResolved) {
             return
@@ -127,12 +132,15 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                         // (user didn't share age range, parent rejected the request, or not eligible).
                         // Fallback to default behaviour.
                         mIsResolved = true
+                        mIsShowingCountdown = false
                     }
                     AgeSignalsStatus.VERIFICATION_REQUIRED -> {
                         // The user's age is unknown and the user is in an applicable jurisdiction or region
                         // where age verification and age signals sharing is mandatory.
                         // To obtain an age signal from Google Play in these regions, ask the user to
                         // visit the Play Store to resolve their status.
+                        mIsShowingCountdown = false
+
                         DialogHelper.showDialog(
                             VerificationReqDialogFragment(),
                             null,
@@ -153,6 +161,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
             .checkAgeSignals(mRequest!!)
             .addOnSuccessListener { result ->
                 mIsResolved = true
+                mIsShowingCountdown = false
 
                 val lower: Int? = result.ageLower()
                 // null if ageSignalsStatus is NOT_SHARED or VERIFICATION_REQUIRED,
@@ -192,6 +201,8 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
             AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND,
             AgeSignalsErrorCode.PLAY_STORE_VERSION_OUTDATED,
             AgeSignalsErrorCode.PLAY_SERVICES_VERSION_OUTDATED -> {
+                mIsShowingCountdown = false
+
                 val args = Bundle()
                 args.putString(
                     mContext!!.getString(R.string.dialog_title_key),
@@ -244,6 +255,8 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                         getRetryableWithCountdownFromAgeSignalsErrorCode(e.errorCode)
                     )
                 }
+
+                mIsShowingCountdown = !isRetryMax
 
                 DialogHelper.showDialog(
                     if (isRetryMax) ExitDialogFragment() else RetryCountdownDialogFragment(),

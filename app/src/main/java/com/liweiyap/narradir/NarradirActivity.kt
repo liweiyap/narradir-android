@@ -44,7 +44,9 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         // - verification req -> background -> not underage -> foreground
         // - verification req -> retry
         // - verification req -> background -> retry -> foreground
-        mAgeSignalsManagerWrapper?.requestAgeSignals(doIgnoreOldDialog = false, isRetryMax = false)
+        if (mAgeSignalsManagerWrapper != null && !mAgeSignalsManagerWrapper!!.isShowingCountdown()) {
+            mAgeSignalsManagerWrapper!!.requestAgeSignals(doIgnoreOldDialog = false, isRetryMax = false)
+        }
     }
 
     override fun getViewModel(): NarradirViewModel? {
@@ -53,21 +55,6 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
 
     override fun playClickSound() {
         mClickSoundGenerator?.playClickSound()
-    }
-
-    override fun retryAgeSignals(step: AgeSignalsStep?, isMax: Boolean) {
-        val doIgnoreOldDialog = true
-
-        // for testing
-        val isTestingNewFakeResponse: Boolean = isTestingNewFakeAgeSignalsResponse(isMax)
-        val isRetryMax = isMax && !isTestingNewFakeResponse
-
-        if (step == AgeSignalsStep.REQUEST_ACCESS) {
-            mAgeSignalsManagerWrapper?.requestAgeSignals(doIgnoreOldDialog, isRetryMax)
-        }
-        else if (step == AgeSignalsStep.CHECK_SHARED) {
-            mAgeSignalsManagerWrapper?.checkSharedAgeSignals(doIgnoreOldDialog, isRetryMax)
-        }
     }
 
     // useful in SecretHitlerCharacterSelectionFragment since popUpToInclusive is TRUE in nav_graph.xml
@@ -82,15 +69,34 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         }
     }
 
+    override fun retryAgeSignals(step: AgeSignalsStep?, isMax: Boolean) {
+        val doIgnoreOldDialog = true
+
+        // for testing
+        val isTestingNewFakeResponse: Boolean = isTestingNewFakeAgeSignalsResponseOnRetry(isMax)
+        val isRetryMax = isMax && !isTestingNewFakeResponse
+
+        if (step == AgeSignalsStep.REQUEST_ACCESS) {
+            mAgeSignalsManagerWrapper?.requestAgeSignals(doIgnoreOldDialog, isRetryMax)
+        }
+        else if (step == AgeSignalsStep.CHECK_SHARED) {
+            mAgeSignalsManagerWrapper?.checkSharedAgeSignals(doIgnoreOldDialog, isRetryMax)
+        }
+    }
+
     // test:
     // - countdown type -> another countdown type
-    private fun isTestingNewFakeAgeSignalsResponse(isOldRetryMax: Boolean): Boolean {
+    // - countdown -> retry without countdown
+    // - countdown -> exit
+    // - countdown -> success
+    private fun isTestingNewFakeAgeSignalsResponseOnRetry(isOldRetryMax: Boolean): Boolean {
         if (!BuildConfig.DEBUG) {
             return false
         }
 
         if ( !isOldRetryMax ||
-             (mAgeSignalsManagerWrapper != null && mAgeSignalsManagerWrapper!!.isUseCaseUpdated()) ) {
+             mAgeSignalsManagerWrapper == null ||
+             mAgeSignalsManagerWrapper!!.isUseCaseUpdated() ) {
             return false
         }
 
