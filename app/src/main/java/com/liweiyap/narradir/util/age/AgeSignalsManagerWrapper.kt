@@ -25,13 +25,13 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     private var mAgeSignalsManager: AgeSignalsManager? = null
     private var mAccessRequest: AgeSignalsAccessRequest? = null
     private var mRequest: AgeSignalsRequest? = null
-    private val mUseCase: UseCase = UseCase.DEBUG_INTERNAL_ERROR
+    private var mUseCase: UseCase = UseCase.DEBUG_INTERNAL_ERROR
     private var mIsResolved: Boolean = false
 
     private var mContext: Context?
     private var mFragmentManager: FragmentManager? = null
 
-    private enum class UseCase {
+    enum class UseCase {
         RELEASE,
         DEBUG_SHARED,
         DEBUG_SHARED_UNDERAGE,
@@ -99,20 +99,23 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
         mRequest = null
     }
 
-    private fun initAgeSignalsManager() {
+    fun initAgeSignalsManager() {
         if (mUseCase == UseCase.RELEASE) {
             mAgeSignalsManager = AgeSignalsManagerFactory.create(mContext!!)
         }
         else {
+            val fake = FakeAgeSignalsManager()
+
+            // can be commented out to test requestAgeSignals() rather than checkSharedAgeSignals()
+            // although at the moment exception is not instance of AgeSignalsException
             val result = AgeSignalsAccessResult.builder()
                 .setAgeSignalsStatus(mUseCase.getAgeSignalsStatus())
                 .build()
+            fake.setNextAgeSignalsAccessResult(result)
+
             val user = AgeSignalsResult.builder()
                 .setAgeLower(mUseCase.getAgeLower())
                 .build()
-
-            val fake = FakeAgeSignalsManager()
-            fake.setNextAgeSignalsAccessResult(result)
             fake.setNextAgeSignalsResult(user)
 
             val errorCode: Int = mUseCase.getAgeSignalsExceptionCode()
@@ -122,6 +125,14 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
 
             mAgeSignalsManager = fake
         }
+    }
+
+    fun isUseCase(useCase: UseCase): Boolean {
+        return (mUseCase == useCase)
+    }
+
+    fun setUseCase(useCase: UseCase) {
+        mUseCase = useCase
     }
 
     fun requestAgeSignals(doIgnoreOldDialog: Boolean, isRetryMax: Boolean) {

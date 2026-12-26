@@ -35,6 +35,15 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
 
     override fun onResume() {
         super.onResume()
+
+        // test:
+        // - exit -> background -> foreground
+        // - verification req -> shared
+        // - verification req -> background -> shared -> foreground
+        // - verification req -> underage
+        // - verification req -> background -> not underage -> foreground
+        // - verification req -> retry
+        // - verfiication req -> background -> retry -> foreground
         mAgeSignalsManagerWrapper?.requestAgeSignals(doIgnoreOldDialog = false, isRetryMax = false)
     }
 
@@ -49,11 +58,15 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
     override fun retryAgeSignals(step: AgeSignalsStep?, isMax: Boolean) {
         val doIgnoreOldDialog = true
 
+        // for testing
+        val isTestingNewFakeResponse: Boolean = isTestingNewFakeAgeSignalsResponse(isMax, AgeSignalsManagerWrapper.UseCase.DEBUG_CANNOT_BIND_TO_SERVICE)
+        val isRetryMax = isMax && !isTestingNewFakeResponse
+
         if (step == AgeSignalsStep.REQUEST_ACCESS) {
-            mAgeSignalsManagerWrapper?.requestAgeSignals(doIgnoreOldDialog, isMax)
+            mAgeSignalsManagerWrapper?.requestAgeSignals(doIgnoreOldDialog, isRetryMax)
         }
         else if (step == AgeSignalsStep.CHECK_SHARED) {
-            mAgeSignalsManagerWrapper?.checkSharedAgeSignals(doIgnoreOldDialog, isMax)
+            mAgeSignalsManagerWrapper?.checkSharedAgeSignals(doIgnoreOldDialog, isRetryMax)
         }
     }
 
@@ -67,6 +80,22 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         else {
             finish()
         }
+    }
+
+    // test:
+    // - countdown type -> another countdown type
+    private fun isTestingNewFakeAgeSignalsResponse(isOldMax: Boolean, newUseCase: AgeSignalsManagerWrapper.UseCase): Boolean {
+        if (!BuildConfig.DEBUG) {
+            return false
+        }
+
+        if (!isOldMax || mAgeSignalsManagerWrapper?.isUseCase(newUseCase) == true) {
+            return false
+        }
+
+        mAgeSignalsManagerWrapper?.setUseCase(newUseCase)
+        mAgeSignalsManagerWrapper?.initAgeSignalsManager()
+        return true
     }
 
     private var mClickSoundGenerator: ClickSoundGenerator? = null
