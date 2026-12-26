@@ -26,6 +26,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     private var mAccessRequest: AgeSignalsAccessRequest? = null
     private var mRequest: AgeSignalsRequest? = null
     private var mUseCase: AgeSignalsUseCase = AgeSignalsUseCase.DEBUG_INTERNAL_ERROR
+    private val mNewUseCase: AgeSignalsUseCase = AgeSignalsUseCase.DEBUG_CANNOT_BIND_TO_SERVICE
     private var mIsResolved: Boolean = false
 
     private var mContext: Context?
@@ -78,12 +79,12 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
         }
     }
 
-    fun isUseCase(useCase: AgeSignalsUseCase): Boolean {
-        return (mUseCase == useCase)
+    fun isUseCaseUpdated(): Boolean {
+        return (mUseCase == mNewUseCase)
     }
 
-    fun setUseCase(useCase: AgeSignalsUseCase) {
-        mUseCase = useCase
+    fun updateUseCase() {
+        mUseCase = mNewUseCase
     }
 
     fun requestAgeSignals(doIgnoreOldDialog: Boolean, isRetryMax: Boolean) {

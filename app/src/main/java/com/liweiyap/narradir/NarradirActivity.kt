@@ -8,7 +8,6 @@ import com.liweiyap.narradir.util.INarradirControl
 import com.liweiyap.narradir.util.NarradirViewModel
 import com.liweiyap.narradir.util.age.AgeSignalsManagerWrapper
 import com.liweiyap.narradir.util.age.AgeSignalsStep
-import com.liweiyap.narradir.util.age.AgeSignalsUseCase
 import com.liweiyap.narradir.util.audio.ClickSoundGenerator
 
 class NarradirActivity: FullScreenActivity(), INarradirControl {
@@ -44,7 +43,7 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         // - verification req -> underage
         // - verification req -> background -> not underage -> foreground
         // - verification req -> retry
-        // - verfiication req -> background -> retry -> foreground
+        // - verification req -> background -> retry -> foreground
         mAgeSignalsManagerWrapper?.requestAgeSignals(doIgnoreOldDialog = false, isRetryMax = false)
     }
 
@@ -60,7 +59,7 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         val doIgnoreOldDialog = true
 
         // for testing
-        val isTestingNewFakeResponse: Boolean = isTestingNewFakeAgeSignalsResponse(isMax, AgeSignalsUseCase.DEBUG_CANNOT_BIND_TO_SERVICE)
+        val isTestingNewFakeResponse: Boolean = isTestingNewFakeAgeSignalsResponse(isMax)
         val isRetryMax = isMax && !isTestingNewFakeResponse
 
         if (step == AgeSignalsStep.REQUEST_ACCESS) {
@@ -85,16 +84,17 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
 
     // test:
     // - countdown type -> another countdown type
-    private fun isTestingNewFakeAgeSignalsResponse(isOldMax: Boolean, newUseCase: AgeSignalsUseCase): Boolean {
+    private fun isTestingNewFakeAgeSignalsResponse(isOldRetryMax: Boolean): Boolean {
         if (!BuildConfig.DEBUG) {
             return false
         }
 
-        if (!isOldMax || mAgeSignalsManagerWrapper?.isUseCase(newUseCase) == true) {
+        if ( !isOldRetryMax ||
+             (mAgeSignalsManagerWrapper != null && mAgeSignalsManagerWrapper!!.isUseCaseUpdated()) ) {
             return false
         }
 
-        mAgeSignalsManagerWrapper?.setUseCase(newUseCase)
+        mAgeSignalsManagerWrapper?.updateUseCase()
         mAgeSignalsManagerWrapper?.initAgeSignalsManager()
         return true
     }
