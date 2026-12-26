@@ -8,6 +8,7 @@ import com.liweiyap.narradir.util.INarradirControl
 import com.liweiyap.narradir.util.NarradirViewModel
 import com.liweiyap.narradir.util.age.AgeSignalsManagerWrapper
 import com.liweiyap.narradir.util.age.AgeSignalsStep
+import com.liweiyap.narradir.util.age.AgeSignalsUseCase
 import com.liweiyap.narradir.util.audio.ClickSoundGenerator
 
 class NarradirActivity: FullScreenActivity(), INarradirControl {
@@ -59,7 +60,7 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         val doIgnoreOldDialog = true
 
         // for testing
-        val isTestingNewFakeResponse: Boolean = isTestingNewFakeAgeSignalsResponse(isMax, AgeSignalsManagerWrapper.UseCase.DEBUG_CANNOT_BIND_TO_SERVICE)
+        val isTestingNewFakeResponse: Boolean = isTestingNewFakeAgeSignalsResponse(isMax, AgeSignalsUseCase.DEBUG_CANNOT_BIND_TO_SERVICE)
         val isRetryMax = isMax && !isTestingNewFakeResponse
 
         if (step == AgeSignalsStep.REQUEST_ACCESS) {
@@ -84,7 +85,7 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
 
     // test:
     // - countdown type -> another countdown type
-    private fun isTestingNewFakeAgeSignalsResponse(isOldMax: Boolean, newUseCase: AgeSignalsManagerWrapper.UseCase): Boolean {
+    private fun isTestingNewFakeAgeSignalsResponse(isOldMax: Boolean, newUseCase: AgeSignalsUseCase): Boolean {
         if (!BuildConfig.DEBUG) {
             return false
         }

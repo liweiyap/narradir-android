@@ -25,60 +25,11 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     private var mAgeSignalsManager: AgeSignalsManager? = null
     private var mAccessRequest: AgeSignalsAccessRequest? = null
     private var mRequest: AgeSignalsRequest? = null
-    private var mUseCase: UseCase = UseCase.DEBUG_INTERNAL_ERROR
+    private var mUseCase: AgeSignalsUseCase = AgeSignalsUseCase.DEBUG_INTERNAL_ERROR
     private var mIsResolved: Boolean = false
 
     private var mContext: Context?
     private var mFragmentManager: FragmentManager? = null
-
-    enum class UseCase {
-        RELEASE,
-        DEBUG_SHARED,
-        DEBUG_SHARED_UNDERAGE,
-        DEBUG_NOT_SHARED,
-        DEBUG_VERIFICATION_REQUIRED,
-        DEBUG_API_NOT_AVAILABLE,
-        DEBUG_PLAY_STORE_NOT_FOUND,
-        DEBUG_NETWORK_ERROR,
-        DEBUG_PLAY_SERVICES_NOT_FOUND,
-        DEBUG_CANNOT_BIND_TO_SERVICE,
-        DEBUG_PLAY_STORE_VERSION_OUTDATED,
-        DEBUG_PLAY_SERVICES_VERSION_OUTDATED,
-        DEBUG_CLIENT_TRANSIENT_ERROR,
-        DEBUG_APP_NOT_OWNED,
-        DEBUG_DEVICE_NOT_SUPPORTED,
-        DEBUG_INTERNAL_ERROR;
-
-        fun getAgeSignalsStatus(): Int {
-            return when (this) {
-                DEBUG_SHARED, DEBUG_SHARED_UNDERAGE -> AgeSignalsStatus.SHARED
-                DEBUG_NOT_SHARED -> AgeSignalsStatus.NOT_SHARED
-                DEBUG_VERIFICATION_REQUIRED -> AgeSignalsStatus.VERIFICATION_REQUIRED
-                else -> AgeSignalsStatus.SHARED
-            }
-        }
-
-        fun getAgeSignalsExceptionCode(): Int {
-            return when (this) {
-                DEBUG_API_NOT_AVAILABLE -> AgeSignalsErrorCode.API_NOT_AVAILABLE
-                DEBUG_PLAY_STORE_NOT_FOUND -> AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND
-                DEBUG_NETWORK_ERROR -> AgeSignalsErrorCode.NETWORK_ERROR
-                DEBUG_PLAY_SERVICES_NOT_FOUND -> AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND
-                DEBUG_CANNOT_BIND_TO_SERVICE -> AgeSignalsErrorCode.CANNOT_BIND_TO_SERVICE
-                DEBUG_PLAY_STORE_VERSION_OUTDATED -> AgeSignalsErrorCode.PLAY_STORE_VERSION_OUTDATED
-                DEBUG_PLAY_SERVICES_VERSION_OUTDATED -> AgeSignalsErrorCode.PLAY_SERVICES_VERSION_OUTDATED
-                DEBUG_CLIENT_TRANSIENT_ERROR -> AgeSignalsErrorCode.CLIENT_TRANSIENT_ERROR
-                DEBUG_APP_NOT_OWNED -> AgeSignalsErrorCode.APP_NOT_OWNED
-                DEBUG_DEVICE_NOT_SUPPORTED -> AgeSignalsErrorCode.DEVICE_NOT_SUPPORTED
-                DEBUG_INTERNAL_ERROR -> AgeSignalsErrorCode.INTERNAL_ERROR
-                else -> AgeSignalsErrorCode.NO_ERROR
-            }
-        }
-
-        fun getAgeLower(): Int {
-            return if (this == DEBUG_SHARED_UNDERAGE) 12 else 13
-        }
-    }
 
     init {
         mContext = applicationContext
@@ -100,7 +51,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     }
 
     fun initAgeSignalsManager() {
-        if (mUseCase == UseCase.RELEASE) {
+        if (mUseCase == AgeSignalsUseCase.RELEASE) {
             mAgeSignalsManager = AgeSignalsManagerFactory.create(mContext!!)
         }
         else {
@@ -109,7 +60,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
             // can be commented out to test requestAgeSignals() rather than checkSharedAgeSignals()
             // although at the moment exception is not instance of AgeSignalsException
             val result = AgeSignalsAccessResult.builder()
-                .setAgeSignalsStatus(mUseCase.getAgeSignalsStatus())
+                .setAgeSignalsStatus(mUseCase.getStatus())
                 .build()
             fake.setNextAgeSignalsAccessResult(result)
 
@@ -118,7 +69,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                 .build()
             fake.setNextAgeSignalsResult(user)
 
-            val errorCode: Int = mUseCase.getAgeSignalsExceptionCode()
+            val errorCode: Int = mUseCase.getExceptionCode()
             if (errorCode != AgeSignalsErrorCode.NO_ERROR) {
                 fake.setNextAgeSignalsException(AgeSignalsException(errorCode))
             }
@@ -127,11 +78,11 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
         }
     }
 
-    fun isUseCase(useCase: UseCase): Boolean {
+    fun isUseCase(useCase: AgeSignalsUseCase): Boolean {
         return (mUseCase == useCase)
     }
 
-    fun setUseCase(useCase: UseCase) {
+    fun setUseCase(useCase: AgeSignalsUseCase) {
         mUseCase = useCase
     }
 
