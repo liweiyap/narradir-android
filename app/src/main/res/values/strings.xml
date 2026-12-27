@@ -29,6 +29,7 @@
     <string name="is_oberon_checked_key">IS_OBERON_CHECKED</string>
     <string name="is_started_from_avalon_key">IS_STARTED_FROM_AVALON</string>
     <string name="last_selected_game_key">LAST_SELECTED_GAME</string>
+    <string name="do_hide_pirated_dialog_key">HIDE_PIRATED_DIALOG</string>
 
     <!-- According to Material Design guidelines, Snackbar messages should not be more than 40-60 characters long. -->
     <string name="avalon_loyal_notification">Loyal cannot be manually toggled.</string>  <!-- 33 characters -->
@@ -290,6 +291,8 @@
     <string name="playsvcs_outdated_dialog_msg">%s Update Google Play Services and then retry.</string>
     <string name="client_transient_error_dialog_title">Device error</string>
     <string name="client_transient_error_dialog_msg">%s Wait for a while and then retry.</string>
+    <string name="app_not_owned_dialog_title">App not installed from Play Store</string>
+    <string name="app_not_owned_dialog_msg">%s You are strongly encouraged to get your app from the Google Play Store instead.</string>
     <string name="sdk_version_outdated_dialog_title">Play Age Signals API outdated</string>
     <string name="sdk_version_outdated_dialog_msg">%s Update the app and then retry.</string>
     <string name="internal_error_dialog_title">Unknown error</string>

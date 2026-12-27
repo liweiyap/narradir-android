@@ -33,6 +33,7 @@ class NarradirViewModel(context: Context, sharedPref: SharedPreferences) {
 
     var mLastAgeSignalsRetryableWithCountdown: AgeSignalsRetryableWithCountdown? = null
     var mLastAgeSignalsRetryCount: Int = 0
+    var mDoHidePiratedDialog: Boolean = false
 
     init {
         mContext = context
@@ -51,6 +52,7 @@ class NarradirViewModel(context: Context, sharedPref: SharedPreferences) {
         mIsOberonChecked = sharedPref.getBoolean(context.getString(R.string.is_oberon_checked_key), mIsOberonChecked)
         mSecretHitlerExpectedGoodTotal = sharedPref.getInt(context.getString(R.string.good_player_number_secrethitler_key), mSecretHitlerExpectedGoodTotal)
         mSecretHitlerExpectedEvilTotal = sharedPref.getInt(context.getString(R.string.evil_player_number_secrethitler_key), mSecretHitlerExpectedEvilTotal)
+        mDoHidePiratedDialog = sharedPref.getBoolean(context.getString(R.string.do_hide_pirated_dialog_key), mDoHidePiratedDialog)
     }
 
     @Synchronized
@@ -80,6 +82,7 @@ class NarradirViewModel(context: Context, sharedPref: SharedPreferences) {
             putBoolean(mContext!!.getString(R.string.is_oberon_checked_key), mIsOberonChecked)
             putInt(mContext!!.getString(R.string.good_player_number_secrethitler_key), mSecretHitlerExpectedGoodTotal)
             putInt(mContext!!.getString(R.string.evil_player_number_secrethitler_key), mSecretHitlerExpectedEvilTotal)
+            putBoolean(mContext!!.getString(R.string.do_hide_pirated_dialog_key), mDoHidePiratedDialog)
         }
     }
 

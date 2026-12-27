@@ -19,12 +19,13 @@ import com.google.android.play.core.install.model.UpdateAvailability
 import com.liweiyap.narradir.R
 import com.liweiyap.narradir.ui.DialogHelper
 import com.liweiyap.narradir.ui.age.ExitDialogFragment
+import com.liweiyap.narradir.ui.age.PiratedDialogFragment
 import com.liweiyap.narradir.ui.age.RetryCountdownDialogFragment
 import com.liweiyap.narradir.ui.age.RetryInfiniteDialogFragment
 import com.liweiyap.narradir.ui.age.UpdateDialogFragment
 import com.liweiyap.narradir.ui.age.VerificationReqDialogFragment
 
-class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentActivity) {
+class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentActivity, doHidePiratedDialog: Boolean) {
     private var mAgeSignalsManager: AgeSignalsManager? = null
     private var mAccessRequest: AgeSignalsAccessRequest? = null
     private var mRequest: AgeSignalsRequest? = null
@@ -32,6 +33,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     private val mNewUseCase: AgeSignalsUseCase = AgeSignalsUseCase.RELEASE
     private var mIsResolved: Boolean = false
     private var mIsShowingCountdown: Boolean = false
+    private var mDoHidePiratedDialog: Boolean = false
 
     private var mContext: Context?
     private var mFragmentManager: FragmentManager? = null
@@ -56,6 +58,8 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
             .build()
 
         mRequest = AgeSignalsRequest.builder().build()
+
+        mDoHidePiratedDialog = doHidePiratedDialog
     }
 
     fun destroy() {
@@ -328,6 +332,15 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
             AgeSignalsErrorCode.APP_NOT_OWNED -> {
                 mIsResolved = true
                 mIsShowingCountdown = false
+
+                if (!mDoHidePiratedDialog) {
+                    DialogHelper.showDialog(
+                        PiratedDialogFragment(),
+                        null,
+                        mFragmentManager,
+                        mContext!!.getString(R.string.age_signals_dialog_tag),
+                    )
+                }
             }
             // AgeSignalsErrorCode.DEVICE_NOT_SUPPORTED
             else -> {

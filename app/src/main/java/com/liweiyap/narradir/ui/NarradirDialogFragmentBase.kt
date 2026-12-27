@@ -1,9 +1,13 @@
 package com.liweiyap.narradir.ui
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.core.net.toUri
 import androidx.fragment.app.DialogFragment
 import com.liweiyap.narradir.util.INarradirControl
 import com.liweiyap.narradir.util.NarradirViewModel
+import com.liweiyap.narradir.util.SafeNavigator
 
 abstract class NarradirDialogFragmentBase(doAutoDismissOnPause: Boolean = true): DialogFragment() {
     private val mDoAutoDismissOnPause: Boolean = doAutoDismissOnPause
@@ -30,6 +34,21 @@ abstract class NarradirDialogFragmentBase(doAutoDismissOnPause: Boolean = true):
 
         if (mDoAutoDismissOnPause) {
             dismiss()
+        }
+    }
+
+    protected fun navigateToPlayStoreListing() {
+        val packageName: String = requireContext().packageName
+        val storeListingUri: Uri = "https://play.google.com/store/apps/details?id=$packageName".toUri()
+
+        val appIntent = Intent(Intent.ACTION_VIEW, storeListingUri).apply {
+            // skip app chooser and go directly to play store
+            setPackage("com.android.vending")
+        }
+
+        if (!SafeNavigator.navigateWithResult { startActivity(appIntent) }) {
+            val browserIntent = Intent(Intent.ACTION_VIEW, storeListingUri)
+            SafeNavigator.navigateWithResult { startActivity(browserIntent) }
         }
     }
 

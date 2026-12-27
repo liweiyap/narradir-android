@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/dialog_horizontal_margin">
+
+    <CheckBox
+        android:id="@+id/dialogCheckbox"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <!-- wrap_content for width prevents clickable area from stretching all the way to the end -->
+    <TextView
+        android:id="@+id/dialogCheckboxLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/acknowledge_button_text" />
+
+</LinearLayout>
