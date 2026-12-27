@@ -10,7 +10,7 @@ import com.liweiyap.narradir.R
 import com.liweiyap.narradir.ui.NarradirDialogFragmentBase
 import com.liweiyap.narradir.util.SafeNavigator
 
-class UpdateDialogFragment: NarradirDialogFragmentBase() {
+class UpdateDialogFragment: NarradirDialogFragmentBase(doAutoDismissOnPause = false) {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val legalNote: String = getString(R.string.play_signals_legal_note)
 
