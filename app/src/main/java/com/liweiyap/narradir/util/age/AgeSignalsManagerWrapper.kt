@@ -41,9 +41,20 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
         mFragmentManager = activity.supportFragmentManager
 
         initAgeSignalsManager()
+
+        // Bug in Age Signals SDK causing memory leak.
+        // Age Signals SDK may retain a strong reference to the Activity passed through
+        // AgeSignalsAccessRequest.setActivity(), even after the request completes.
+        // We see this with AgeSignalsManager, but not with FakeAgeSignalsManager,
+        // i.e. with AgeSignalsUseCase.RELEASE, which in development mode ends up with
+        // AgeSignalsErrorCode.APP_NOT_OWNED.
+        // See: https://issuetracker.google.com/u/1/issues/574997082
+        // To reproduce: navigate from app to developer options in device settings,
+        // switch from LtR to RtL (Linksläufiges Layout erzwingen), and then navigate back to app.
         mAccessRequest = AgeSignalsAccessRequest.builder()
             .setActivity(activity)
             .build()
+
         mRequest = AgeSignalsRequest.builder().build()
     }
 
@@ -56,6 +67,10 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     }
 
     fun initAgeSignalsManager() {
+        if (mContext == null) {
+            return
+        }
+
         if (mUseCase == AgeSignalsUseCase.RELEASE) {
             mAgeSignalsManager = AgeSignalsManagerFactory.create(mContext!!)
         }
@@ -96,12 +111,16 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     }
 
     fun requestAgeSignals(isRetryMax: Boolean) {
-        if (mAccessRequest == null || mIsResolved) {
+        if (mAccessRequest == null || mAgeSignalsManager == null || mIsResolved) {
             return
         }
 
         mAgeSignalsManager!!.requestAgeSignalsAccess(mAccessRequest!!)
             .addOnSuccessListener { result ->
+                if (mContext == null) {
+                    return@addOnSuccessListener
+                }
+
                 // For eligible users in US states with laws requiring app stores to provide verified
                 // age information to developers, the in-app prompt is not triggered.
                 // Instead, users will be asked to verify or set up supervision when they visit the Play Store app.
@@ -160,9 +179,17 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     }
 
     fun checkSharedAgeSignals(isRetryMax: Boolean) {
+        if (mRequest == null || mAgeSignalsManager == null) {
+            return
+        }
+
         mAgeSignalsManager!!
             .checkAgeSignals(mRequest!!)
             .addOnSuccessListener { result ->
+                if (mContext == null) {
+                    return@addOnSuccessListener
+                }
+
                 mIsResolved = true
                 mIsShowingCountdown = false
 
@@ -193,7 +220,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     }
 
     private fun handleFailure(e: Exception, step: AgeSignalsStep, isRetryMax: Boolean) {
-        if (e !is AgeSignalsException) {
+        if (e !is AgeSignalsException || mContext == null) {
             return
         }
 
@@ -273,10 +300,13 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                 )
             }
             AgeSignalsErrorCode.SDK_VERSION_OUTDATED -> {
-                val appUpdateManager = AppUpdateManagerFactory.create(mContext!!)
-                appUpdateManager.appUpdateInfo
+                AppUpdateManagerFactory.create(mContext!!).appUpdateInfo
                     // Google Play's Task API is asynchronous
                     .addOnSuccessListener { info ->
+                        if (mContext == null) {
+                            return@addOnSuccessListener
+                        }
+
                         if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
                             DialogHelper.showDialog(
                                 UpdateDialogFragment(),
@@ -297,17 +327,22 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                         mIsShowingCountdown = false
                     }
             }
-            AgeSignalsErrorCode.APP_NOT_OWNED,
-            AgeSignalsErrorCode.DEVICE_NOT_SUPPORTED -> {
+            AgeSignalsErrorCode.APP_NOT_OWNED -> {
                 mIsResolved = true
                 mIsShowingCountdown = false
             }
             else -> {
+                mIsResolved = true
+                mIsShowingCountdown = false
             }
         }
     }
 
     private fun getDialogTitleFromAgeSignalsErrorCode(errorCode: Int): String? {
+        if (mContext == null) {
+            return null
+        }
+
         return when (errorCode) {
             AgeSignalsErrorCode.API_NOT_AVAILABLE -> mContext!!.getString(R.string.api_not_available_dialog_title)
             AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND -> mContext!!.getString(R.string.playstore_not_found_dialog_title)
@@ -323,8 +358,11 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     }
 
     private fun getDialogMessageFromAgeSignalsErrorCode(errorCode: Int): String? {
-        val legalNote: String = mContext!!.getString(R.string.play_signals_legal_note)
+        if (mContext == null) {
+            return null
+        }
 
+        val legalNote: String = mContext!!.getString(R.string.play_signals_legal_note)
         return when (errorCode) {
             AgeSignalsErrorCode.API_NOT_AVAILABLE -> mContext!!.getString(R.string.api_not_available_dialog_msg, legalNote)
             AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND -> mContext!!.getString(R.string.playstore_not_found_dialog_msg, legalNote)
@@ -340,6 +378,10 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     }
 
     private fun getRetryableWithCountdownFromAgeSignalsErrorCode(errorCode: Int): AgeSignalsRetryableWithCountdown? {
+        if (mContext == null) {
+            return null
+        }
+
         return when (errorCode) {
             AgeSignalsErrorCode.CANNOT_BIND_TO_SERVICE -> AgeSignalsRetryableWithCountdown.CANNOT_BIND_TO_SERVICE
             AgeSignalsErrorCode.CLIENT_TRANSIENT_ERROR -> AgeSignalsRetryableWithCountdown.CLIENT_TRANSIENT_ERROR
