@@ -26,7 +26,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     private var mAccessRequest: AgeSignalsAccessRequest? = null
     private var mRequest: AgeSignalsRequest? = null
     private var mUseCase: AgeSignalsUseCase = AgeSignalsUseCase.DEBUG_CLIENT_TRANSIENT_ERROR
-    private val mNewUseCase: AgeSignalsUseCase = AgeSignalsUseCase.DEBUG_NETWORK_ERROR
+    private val mNewUseCase: AgeSignalsUseCase = AgeSignalsUseCase.DEBUG_CLIENT_TRANSIENT_ERROR
     private var mIsResolved: Boolean = false
     private var mIsShowingCountdown: Boolean = false
 
@@ -59,8 +59,6 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
         else {
             val fake = FakeAgeSignalsManager()
 
-            // can be commented out to test requestAgeSignals() rather than checkSharedAgeSignals()
-            // although at the moment exception is not instance of AgeSignalsException
             val result = AgeSignalsAccessResult.builder()
                 .setAgeSignalsStatus(mUseCase.getStatus())
                 .build()
@@ -73,7 +71,9 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
 
             val errorCode: Int = mUseCase.getExceptionCode()
             if (errorCode != AgeSignalsErrorCode.NO_ERROR) {
-                fake.setNextAgeSignalsException(AgeSignalsException(errorCode))
+                val error = AgeSignalsException(errorCode)
+                fake.setNextRequestAgeSignalsAccessException(error)
+                fake.setNextAgeSignalsException(error)
             }
 
             mAgeSignalsManager = fake
@@ -92,7 +92,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
         return mIsShowingCountdown
     }
 
-    fun requestAgeSignals(doIgnoreOldDialog: Boolean, isRetryMax: Boolean) {
+    fun requestAgeSignals(isRetryMax: Boolean) {
         if (mAccessRequest == null || mIsResolved) {
             return
         }
@@ -125,7 +125,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                         // Call checkAgeSignals()
                         // If the user (or parent) has decided to share the age signals, or is in an eligible auto-share region,
                         // then you receive age signals as part of the API response, and you can decide how to handle the response
-                        checkSharedAgeSignals(doIgnoreOldDialog, isRetryMax)
+                        checkSharedAgeSignals(isRetryMax)
                     }
                     AgeSignalsStatus.NOT_SHARED -> {
                         // Your app won't get age signals in the API response.
@@ -146,17 +146,17 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                             null,
                             mFragmentManager,
                             mContext!!.getString(R.string.age_signals_dialog_tag),
-                            doIgnoreOldDialog)
+                        )
                     }
                 }
             }
             .addOnFailureListener { e ->
                 // Handle API/Play Store connection and system errors
-                handleFailure(e, AgeSignalsStep.REQUEST_ACCESS, doIgnoreOldDialog, isRetryMax)
+                handleFailure(e, AgeSignalsStep.REQUEST_ACCESS, isRetryMax)
             }
     }
 
-    fun checkSharedAgeSignals(doIgnoreOldDialog: Boolean, isRetryMax: Boolean) {
+    fun checkSharedAgeSignals(isRetryMax: Boolean) {
         mAgeSignalsManager!!
             .checkAgeSignals(mRequest!!)
             .addOnSuccessListener { result ->
@@ -180,16 +180,16 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                         args,
                         mFragmentManager,
                         mContext!!.getString(R.string.age_signals_dialog_tag),
-                        doIgnoreOldDialog)
+                    )
                 }
             }
             .addOnFailureListener { e ->
                 // Handle API/Play Store connection and system errors
-                handleFailure(e, AgeSignalsStep.CHECK_SHARED, doIgnoreOldDialog, isRetryMax)
+                handleFailure(e, AgeSignalsStep.CHECK_SHARED, isRetryMax)
             }
     }
 
-    private fun handleFailure(e: Exception, step: AgeSignalsStep, doIgnoreOldDialog: Boolean, isRetryMax: Boolean) {
+    private fun handleFailure(e: Exception, step: AgeSignalsStep, isRetryMax: Boolean) {
         if (e !is AgeSignalsException) {
             return
         }
@@ -219,7 +219,11 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                     args,
                     mFragmentManager,
                     mContext!!.getString(R.string.age_signals_dialog_tag),
-                    doIgnoreOldDialog)
+                )
+
+                // if testing:
+                // updateUseCase()
+                // initAgeSignalsManager()
             }
             AgeSignalsErrorCode.CANNOT_BIND_TO_SERVICE,
             AgeSignalsErrorCode.CLIENT_TRANSIENT_ERROR,
@@ -263,7 +267,6 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                     args,
                     mFragmentManager,
                     mContext!!.getString(R.string.age_signals_dialog_tag),
-                    isRetryMax || doIgnoreOldDialog
                 )
             }
             AgeSignalsErrorCode.APP_NOT_OWNED,

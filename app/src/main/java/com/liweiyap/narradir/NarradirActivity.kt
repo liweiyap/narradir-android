@@ -45,7 +45,7 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         // - verification req -> retry
         // - verification req -> background -> retry -> foreground
         if (mAgeSignalsManagerWrapper != null && !mAgeSignalsManagerWrapper!!.isShowingCountdown()) {
-            mAgeSignalsManagerWrapper!!.requestAgeSignals(doIgnoreOldDialog = false, isRetryMax = false)
+            mAgeSignalsManagerWrapper!!.requestAgeSignals(isRetryMax = false)
         }
     }
 
@@ -70,17 +70,15 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
     }
 
     override fun retryAgeSignals(step: AgeSignalsStep?, isMax: Boolean) {
-        val doIgnoreOldDialog = true
-
         // for testing
         val isTestingNewFakeResponse: Boolean = isTestingNewFakeAgeSignalsResponseOnRetry(isMax)
         val isRetryMax = isMax && !isTestingNewFakeResponse
 
         if (step == AgeSignalsStep.REQUEST_ACCESS) {
-            mAgeSignalsManagerWrapper?.requestAgeSignals(doIgnoreOldDialog, isRetryMax)
+            mAgeSignalsManagerWrapper?.requestAgeSignals(isRetryMax)
         }
         else if (step == AgeSignalsStep.CHECK_SHARED) {
-            mAgeSignalsManagerWrapper?.checkSharedAgeSignals(doIgnoreOldDialog, isRetryMax)
+            mAgeSignalsManagerWrapper?.checkSharedAgeSignals(isRetryMax)
         }
     }
 

@@ -10,14 +10,9 @@ object DialogHelper {
         args: Bundle?,
         fragmentManager: FragmentManager?,
         tag: String?,
-        doIgnoreOldDialog: Boolean,
         canCancel: Boolean = false,
     ) {
         if (dialog == null || fragmentManager == null) {
-            return
-        }
-
-        if (!doIgnoreOldDialog && fragmentManager.findFragmentByTag(tag) != null) {
             return
         }
 
