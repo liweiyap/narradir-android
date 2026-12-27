@@ -274,7 +274,7 @@
     <string name="underage_dialog_msg">You must be at least 13 years old to use this app.</string>
     <string name="verify_req_dialog_title">Age verification mandatory</string>
     <string name="verify_req_dialog_msg">Age unknown for user. Visit the Google Play Store to resolve your age status. You must be at least 13 years old to use this app.</string>
-    <string name="api_not_available_dialog_title">Play Signals API not available</string>
+    <string name="api_not_available_dialog_title">Play Age Signals API not available</string>
     <string name="api_not_available_dialog_msg">%s Update the Google Play Store and then retry.</string>
     <string name="playstore_not_found_dialog_title">Play Store not found</string>
     <string name="playstore_not_found_dialog_msg">%s Install or enable the Google Play Store, and then retry.</string>
@@ -290,6 +290,8 @@
     <string name="playsvcs_outdated_dialog_msg">%s Update Google Play Services and then retry.</string>
     <string name="client_transient_error_dialog_title">Device error</string>
     <string name="client_transient_error_dialog_msg">%s Wait for a while and then retry.</string>
+    <string name="sdk_version_outdated_dialog_title">Play Age Signals API outdated</string>
+    <string name="sdk_version_outdated_dialog_msg">%s Update the app and then retry.</string>
     <string name="internal_error_dialog_title">Unknown error</string>
     <string name="internal_error_dialog_msg">%s Wait for a while and then retry.</string>
     <string name="max_retries_exceeded_dialog_title">Maximum retries exceeded</string>

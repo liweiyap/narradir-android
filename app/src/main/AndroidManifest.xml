@@ -42,4 +42,9 @@
 
     </application>
 
+    <queries>
+        <!-- Google Play Store -->
+        <package android:name="com.android.vending" />
+    </queries>
+
 </manifest>

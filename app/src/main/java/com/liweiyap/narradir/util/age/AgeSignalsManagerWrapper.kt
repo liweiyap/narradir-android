@@ -14,11 +14,14 @@ import com.google.android.play.agesignals.AgeSignalsResult
 import com.google.android.play.agesignals.model.AgeSignalsErrorCode
 import com.google.android.play.agesignals.model.AgeSignalsStatus
 import com.google.android.play.agesignals.testing.FakeAgeSignalsManager
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.install.model.UpdateAvailability
 import com.liweiyap.narradir.R
 import com.liweiyap.narradir.ui.DialogHelper
 import com.liweiyap.narradir.ui.age.ExitDialogFragment
 import com.liweiyap.narradir.ui.age.RetryCountdownDialogFragment
 import com.liweiyap.narradir.ui.age.RetryInfiniteDialogFragment
+import com.liweiyap.narradir.ui.age.UpdateDialogFragment
 import com.liweiyap.narradir.ui.age.VerificationReqDialogFragment
 
 class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentActivity) {
@@ -269,9 +272,35 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                     mContext!!.getString(R.string.age_signals_dialog_tag),
                 )
             }
+            AgeSignalsErrorCode.SDK_VERSION_OUTDATED -> {
+                val appUpdateManager = AppUpdateManagerFactory.create(mContext!!)
+                appUpdateManager.appUpdateInfo
+                    // Google Play's Task API is asynchronous
+                    .addOnSuccessListener { info ->
+                        if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
+                            DialogHelper.showDialog(
+                                UpdateDialogFragment(),
+                                null,
+                                mFragmentManager,
+                                mContext!!.getString(R.string.age_signals_dialog_tag),
+                            )
+                        }
+                        else {
+                            mIsResolved = true
+                            mIsShowingCountdown = false
+                        }
+                    }
+                    .addOnFailureListener {
+                        // types of exceptions found here:
+                        // https://developer.android.com/reference/com/google/android/play/core/install/model/InstallErrorCode
+                        mIsResolved = true
+                        mIsShowingCountdown = false
+                    }
+            }
             AgeSignalsErrorCode.APP_NOT_OWNED,
             AgeSignalsErrorCode.DEVICE_NOT_SUPPORTED -> {
                 mIsResolved = true
+                mIsShowingCountdown = false
             }
             else -> {
             }
