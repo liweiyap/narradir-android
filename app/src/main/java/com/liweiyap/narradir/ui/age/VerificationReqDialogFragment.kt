@@ -27,7 +27,7 @@ class VerificationReqDialogFragment: NarradirDialogFragmentBase() {
     }
 
     private fun navigateToPlayStore() {
-        SafeNavigator.navigateSafely {
+        SafeNavigator.navigateWithResult {
             val appIntent: Intent? = requireActivity().packageManager.getLaunchIntentForPackage("com.android.vending")
             if (appIntent == null) {
                 // Play Store unavailable; optionally open in browser

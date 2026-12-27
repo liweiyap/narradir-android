@@ -13,21 +13,21 @@ import androidx.navigation.fragment.NavHostFragment
  */
 object SafeNavigator {
     fun navigate(fragment: Fragment, @IdRes resId: Int) {
-        navigateSafely {
+        navigateWithResult {
             val navController: NavController = NavHostFragment.findNavController(fragment)
             navController.navigate(resId)
         }
     }
 
     fun navigate(fragment: Fragment, @IdRes resId: Int, args: Bundle?) {
-        navigateSafely {
+        navigateWithResult {
             val navController: NavController = NavHostFragment.findNavController(fragment)
             navController.navigate(resId, args)
         }
     }
 
     fun navigateUp(fragment: Fragment, steps: Int) {
-        navigateSafely {
+        navigateWithResult {
             val navController: NavController = NavHostFragment.findNavController(fragment)
             for (step: Int in 0 until steps) {
                 navController.navigateUp()
@@ -35,7 +35,7 @@ object SafeNavigator {
         }
     }
 
-    fun navigateSafely(navCall: () -> Unit): Boolean {
+    fun navigateWithResult(navCall: () -> Unit): Boolean {
         try {
             navCall()
         }

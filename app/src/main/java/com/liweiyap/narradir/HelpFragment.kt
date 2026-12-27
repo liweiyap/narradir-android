@@ -30,7 +30,7 @@ class HelpFragment: NarradirFragmentBase() {
             spanStart = 6,
             spanEnd = 10,
         ) {
-            SafeNavigator.navigateSafely {
+            SafeNavigator.navigateWithResult {
                 val ossIntent = Intent(requireContext(), OssLicensesMenuActivity::class.java)
                 startActivity(ossIntent)
             }
