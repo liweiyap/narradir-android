@@ -37,7 +37,7 @@
     <string name="backgroundsound_mute_notification">To mute, tap and hold on \"NONE\".</string>  <!-- 32 characters -->
 
     <string name="positive_button_text">OK</string>
-    <string name="acknowledge_button_text">DON\'T SHOW AGAIN</string>
+    <string name="acknowledge_button_text">Don\'t show again</string>
 
     <string name="p5_button_text">5P</string>
     <string name="p6_button_text">6P</string>
@@ -268,6 +268,40 @@
     <string name="liberaldescription_key">D_LIBERAL</string>
     <string name="hitlerdescription_key">D_HITLER</string>
     <string name="fascistdescription_key">D_FASCIST</string>
+
+    <string name="play_signals_legal_note">In compliance with laws in your region, this app needs to make Google Play Age Signals API requests.</string>
+    <string name="underage_dialog_title">Underaged user detected</string>
+    <string name="underage_dialog_msg">You must be at least 13 years old to use this app.</string>
+    <string name="verify_req_dialog_title">Age verification mandatory</string>
+    <string name="verify_req_dialog_msg">Age unknown for user. Visit the Google Play Store to resolve your age status. You must be at least 13 years old to use this app.</string>
+    <string name="api_not_available_dialog_title">Play Signals API not available</string>
+    <string name="api_not_available_dialog_msg">%s Update the Google Play Store and then retry.</string>
+    <string name="playstore_not_found_dialog_title">Play Store not found</string>
+    <string name="playstore_not_found_dialog_msg">%s Install or enable the Google Play Store, and then retry.</string>
+    <string name="network_error_dialog_title">Network error</string>
+    <string name="network_error_dialog_msg">%s Check network connection and then retry.</string>
+    <string name="playsvcs_not_found_dialog_title">Play Services not found</string>
+    <string name="playsvcs_not_found_dialog_msg">%s Install, update, or enable Google Play Services, and then retry.</string>
+    <string name="cannot_bind_to_svc_dialog_title">Failed to bind to Play Store</string>
+    <string name="cannot_bind_to_svc_dialog_msg">%s Update the Google Play Store or check that the device has enough memory, and then retry.</string>
+    <string name="playstore_outdated_dialog_title">Play Store outdated</string>
+    <string name="playstore_outdated_dialog_msg">%s Update the Google Play Store and then retry.</string>
+    <string name="playsvcs_outdated_dialog_title">Play Services outdated</string>
+    <string name="playsvcs_outdated_dialog_msg">%s Update Google Play Services and then retry.</string>
+    <string name="client_transient_error_dialog_title">Device error</string>
+    <string name="client_transient_error_dialog_msg">%s Wait for a while and then retry.</string>
+    <string name="internal_error_dialog_title">Unknown error</string>
+    <string name="internal_error_dialog_msg">%s Wait for a while and then retry.</string>
+    <string name="max_retries_exceeded_dialog_title">Maximum retries exceeded</string>
+    <string name="max_retries_exceeded_dialog_msg">Try again later.</string>
+    <string name="dialog_title_key">DF_TITLE</string>
+    <string name="dialog_msg_key">DF_MSG</string>
+    <string name="age_signals_step_enum_key">AGE_SIGNALS_STEP</string>
+    <string name="age_signals_retryable_with_countdown_enum_key">AGE_SIGNALS_RETRYABLE_COUNTDOWN</string>
+    <string name="age_signals_dialog_tag">DF_AGE_SIG</string>
+    <string name="exit_app_button_text">Exit</string>
+    <string name="playstore_link_button_text">Play Store</string>
+    <string name="retry_button_text">Retry</string>
 
     <string name="dummy_placeholder_text">Lorem Ipsum</string>  <!-- for testing/debugging -->
 </resources>

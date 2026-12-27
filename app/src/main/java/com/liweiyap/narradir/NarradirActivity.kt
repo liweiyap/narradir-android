@@ -6,6 +6,8 @@ import android.os.Bundle
 import com.liweiyap.narradir.ui.FullScreenActivity
 import com.liweiyap.narradir.util.INarradirControl
 import com.liweiyap.narradir.util.NarradirViewModel
+import com.liweiyap.narradir.util.age.AgeSignalsManagerWrapper
+import com.liweiyap.narradir.util.age.AgeSignalsStep
 import com.liweiyap.narradir.util.audio.ClickSoundGenerator
 
 class NarradirActivity: FullScreenActivity(), INarradirControl {
@@ -15,6 +17,7 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
 
         mViewModel = NarradirViewModel(this, getSharedPreferences(getString(R.string.shared_preferences_key), MODE_PRIVATE))
         mClickSoundGenerator = ClickSoundGenerator(this)
+        mAgeSignalsManagerWrapper = AgeSignalsManagerWrapper(applicationContext, this)
     }
 
     override fun onDestroy() {
@@ -25,6 +28,25 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
 
         mViewModel?.destroy()
         mViewModel = null
+
+        mAgeSignalsManagerWrapper?.destroy()
+        mAgeSignalsManagerWrapper = null
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        // test:
+        // - exit -> background -> foreground
+        // - verification req -> shared
+        // - verification req -> background -> shared -> foreground
+        // - verification req -> underage
+        // - verification req -> background -> not underage -> foreground
+        // - verification req -> retry
+        // - verification req -> background -> retry -> foreground
+        if (mAgeSignalsManagerWrapper != null && !mAgeSignalsManagerWrapper!!.isShowingCountdown()) {
+            mAgeSignalsManagerWrapper!!.requestAgeSignals(isRetryMax = false)
+        }
     }
 
     override fun getViewModel(): NarradirViewModel? {
@@ -47,6 +69,41 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         }
     }
 
+    override fun retryAgeSignals(step: AgeSignalsStep?, isMax: Boolean) {
+        // for testing
+        val isTestingNewFakeResponse: Boolean = isTestingNewFakeAgeSignalsResponseOnRetry(isMax)
+        val isRetryMax = isMax && !isTestingNewFakeResponse
+
+        if (step == AgeSignalsStep.REQUEST_ACCESS) {
+            mAgeSignalsManagerWrapper?.requestAgeSignals(isRetryMax)
+        }
+        else if (step == AgeSignalsStep.CHECK_SHARED) {
+            mAgeSignalsManagerWrapper?.checkSharedAgeSignals(isRetryMax)
+        }
+    }
+
+    // test:
+    // - countdown type -> another countdown type
+    // - countdown -> retry without countdown
+    // - countdown -> exit
+    // - countdown -> success
+    private fun isTestingNewFakeAgeSignalsResponseOnRetry(isOldRetryMax: Boolean): Boolean {
+        if (!BuildConfig.DEBUG) {
+            return false
+        }
+
+        if ( !isOldRetryMax ||
+             mAgeSignalsManagerWrapper == null ||
+             mAgeSignalsManagerWrapper!!.isUseCaseUpdated() ) {
+            return false
+        }
+
+        mAgeSignalsManagerWrapper?.updateUseCase()
+        mAgeSignalsManagerWrapper?.initAgeSignalsManager()
+        return true
+    }
+
     private var mClickSoundGenerator: ClickSoundGenerator? = null
     private var mViewModel: NarradirViewModel? = null
+    private var mAgeSignalsManagerWrapper: AgeSignalsManagerWrapper? = null
 }

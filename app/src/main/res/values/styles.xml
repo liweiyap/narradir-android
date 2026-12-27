@@ -1,5 +1,5 @@
 <resources>
-    <style name="AppTheme" parent="Theme.MaterialComponents.NoActionBar">
+    <style name="AppTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/kashmir_blue</item>
         <item name="colorOnPrimary">@android:color/white</item>
         <item name="colorSecondary">@color/yellow</item>
