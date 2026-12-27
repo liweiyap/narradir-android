@@ -16,9 +16,7 @@
     <!-- (see: https://medium.com/@pablobaxter/what-happened-to-my-subclass-android-application-924c91bafcac) -->
     <application
         android:name=".NarradirApplication"
-        android:allowBackup="true"
-        android:fullBackupContent="@xml/googledrive_backup_rules"
-        android:dataExtractionRules="@xml/googledrive_backup_rules_v31"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -27,7 +25,8 @@
         android:hardwareAccelerated="false"
         android:theme="@style/AppTheme"
         android:appCategory="game"
-        tools:targetApi="s">
+        tools:targetApi="s"
+        tools:ignore="DataExtractionRules">
         <!-- declare screenOrientation here rather than in the code so that it's in portrait from the get-go. Otherwise, in tablets as well as in some phones like HUAWEI YAL-L21 (Android 10) (see: https://stackoverflow.com/a/50616559/12367873), -->
         <!-- the app might be in landscape mode for a short period of time before switching to portrait mode. -->
         <!-- note: breaking change for Android 16 on tablets with min screen width of 600 dp, which we work around by declaring 'game' appCategory. -->
