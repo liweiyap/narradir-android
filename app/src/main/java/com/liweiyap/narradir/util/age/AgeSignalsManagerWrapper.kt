@@ -25,8 +25,8 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     private var mAgeSignalsManager: AgeSignalsManager? = null
     private var mAccessRequest: AgeSignalsAccessRequest? = null
     private var mRequest: AgeSignalsRequest? = null
-    private var mUseCase: AgeSignalsUseCase = AgeSignalsUseCase.DEBUG_CLIENT_TRANSIENT_ERROR
-    private val mNewUseCase: AgeSignalsUseCase = AgeSignalsUseCase.DEBUG_CLIENT_TRANSIENT_ERROR
+    private var mUseCase: AgeSignalsUseCase = AgeSignalsUseCase.RELEASE
+    private val mNewUseCase: AgeSignalsUseCase = AgeSignalsUseCase.RELEASE
     private var mIsResolved: Boolean = false
     private var mIsShowingCountdown: Boolean = false
 
