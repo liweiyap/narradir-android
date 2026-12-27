@@ -4,7 +4,7 @@ import android.app.Application
 
 import com.liweiyap.narradir.util.SamsungSemEmergencyManagerLeakFixActivity
 
-class NarradirApplication: Application() {
+open class NarradirApplication: Application() {
     override fun onCreate() {
         super.onCreate()
         SamsungSemEmergencyManagerLeakFixActivity.applyFix(this)
