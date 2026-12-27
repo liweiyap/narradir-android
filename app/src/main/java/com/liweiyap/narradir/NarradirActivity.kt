@@ -17,7 +17,7 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
 
         mViewModel = NarradirViewModel(this, getSharedPreferences(getString(R.string.shared_preferences_key), MODE_PRIVATE))
         mClickSoundGenerator = ClickSoundGenerator(this)
-        mAgeSignalsManagerWrapper = AgeSignalsManagerWrapper(applicationContext, this)
+        mAgeSignalsManagerWrapper = AgeSignalsManagerWrapper(applicationContext, this, mViewModel!!.mDoHidePiratedDialog)
     }
 
     override fun onDestroy() {
