@@ -14,7 +14,7 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.Long
 
-class RetryCountdownDialogFragment: NarradirDialogFragmentBase(doAutoDismissOnPause = false) {
+class RetryCountdownDialogFragment: NarradirDialogFragmentBase() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val args = requireArguments()
         val title = args.getString(getString(R.string.dialog_title_key))

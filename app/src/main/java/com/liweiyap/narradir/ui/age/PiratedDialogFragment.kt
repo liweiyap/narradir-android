@@ -10,7 +10,7 @@ import androidx.appcompat.app.AlertDialog
 import com.liweiyap.narradir.R
 import com.liweiyap.narradir.ui.NarradirDialogFragmentBase
 
-class PiratedDialogFragment: NarradirDialogFragmentBase(doAutoDismissOnPause = false) {
+class PiratedDialogFragment: NarradirDialogFragmentBase() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val body = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_fragment_pirated_layout_body, null)
         mCheckbox = body.findViewById(R.id.dialogCheckbox)

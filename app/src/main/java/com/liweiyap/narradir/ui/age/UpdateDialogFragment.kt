@@ -6,7 +6,7 @@ import androidx.appcompat.app.AlertDialog
 import com.liweiyap.narradir.R
 import com.liweiyap.narradir.ui.NarradirDialogFragmentBase
 
-class UpdateDialogFragment: NarradirDialogFragmentBase(doAutoDismissOnPause = false) {
+class UpdateDialogFragment: NarradirDialogFragmentBase() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val legalNote: String = getString(R.string.play_signals_legal_note)
 

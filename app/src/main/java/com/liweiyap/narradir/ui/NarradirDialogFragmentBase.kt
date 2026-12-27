@@ -9,7 +9,7 @@ import com.liweiyap.narradir.util.INarradirControl
 import com.liweiyap.narradir.util.NarradirViewModel
 import com.liweiyap.narradir.util.SafeNavigator
 
-abstract class NarradirDialogFragmentBase(doAutoDismissOnPause: Boolean = true): DialogFragment() {
+abstract class NarradirDialogFragmentBase(doAutoDismissOnPause: Boolean = false): DialogFragment() {
     private val mDoAutoDismissOnPause: Boolean = doAutoDismissOnPause
 
     override fun onAttach(context: Context) {

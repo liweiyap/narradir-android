@@ -6,7 +6,7 @@ import androidx.appcompat.app.AlertDialog
 import com.liweiyap.narradir.R
 import com.liweiyap.narradir.ui.NarradirDialogFragmentBase
 
-class ExitDialogFragment: NarradirDialogFragmentBase(doAutoDismissOnPause = false) {
+class ExitDialogFragment: NarradirDialogFragmentBase() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val activity = requireActivity()
         val args = requireArguments()
