@@ -43,7 +43,7 @@
     </application>
 
     <queries>
-        <!-- Google Play Store -->
+        <!-- Query/Navigate to Google Play Store -->
         <package android:name="com.android.vending" />
     </queries>
 
