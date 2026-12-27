@@ -225,6 +225,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
         }
 
         when (e.errorCode) {
+            /* retryable */
             AgeSignalsErrorCode.API_NOT_AVAILABLE,
             AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND,
             AgeSignalsErrorCode.NETWORK_ERROR,
@@ -299,7 +300,11 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                     mContext!!.getString(R.string.age_signals_dialog_tag),
                 )
             }
+            /* non-retryable */
             AgeSignalsErrorCode.SDK_VERSION_OUTDATED -> {
+                mIsResolved = true
+                mIsShowingCountdown = false
+
                 AppUpdateManagerFactory.create(mContext!!).appUpdateInfo
                     // Google Play's Task API is asynchronous
                     .addOnSuccessListener { info ->
@@ -315,22 +320,16 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                                 mContext!!.getString(R.string.age_signals_dialog_tag),
                             )
                         }
-                        else {
-                            mIsResolved = true
-                            mIsShowingCountdown = false
-                        }
                     }
-                    .addOnFailureListener {
-                        // types of exceptions found here:
-                        // https://developer.android.com/reference/com/google/android/play/core/install/model/InstallErrorCode
-                        mIsResolved = true
-                        mIsShowingCountdown = false
-                    }
+                    // types of exceptions found here:
+                    // https://developer.android.com/reference/com/google/android/play/core/install/model/InstallErrorCode
+                    // .addOnFailureListener {}
             }
             AgeSignalsErrorCode.APP_NOT_OWNED -> {
                 mIsResolved = true
                 mIsShowingCountdown = false
             }
+            // AgeSignalsErrorCode.DEVICE_NOT_SUPPORTED
             else -> {
                 mIsResolved = true
                 mIsShowingCountdown = false

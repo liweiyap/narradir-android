@@ -108,7 +108,7 @@ class SettingsHomeFragment: NarradirFragmentBase() {
     }
 
     private fun navigateToAuthorWebsite() {
-        SafeNavigator.navigateSafely {
+        SafeNavigator.navigateWithResult {
             val browserIntent = Intent(Intent.ACTION_VIEW, "https://liweiyap.github.io".toUri())
             startActivity(browserIntent)
         }

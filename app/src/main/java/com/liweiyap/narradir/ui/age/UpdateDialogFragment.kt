@@ -10,7 +10,7 @@ import com.liweiyap.narradir.R
 import com.liweiyap.narradir.ui.NarradirDialogFragmentBase
 import com.liweiyap.narradir.util.SafeNavigator
 
-class UpdateDialogFragment: NarradirDialogFragmentBase() {
+class UpdateDialogFragment: NarradirDialogFragmentBase(doAutoDismissOnPause = false) {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val legalNote: String = getString(R.string.play_signals_legal_note)
 
@@ -41,9 +41,9 @@ class UpdateDialogFragment: NarradirDialogFragmentBase() {
         // any unexpected cases should have been handled before this dialog is shown, e.g.
         // no play store installed: @see com.liweiyap.narradir.util.age.AgeSignalsUseCase.DEBUG_PLAY_STORE_NOT_FOUND
         // no internet connection (?): @see com.liweiyap.narradir.util.age.AgeSignalsUseCase.DEBUG_NETWORK_ERROR
-        if (!SafeNavigator.navigateSafely { startActivity(appIntent) }) {
+        if (!SafeNavigator.navigateWithResult { startActivity(appIntent) }) {
             val browserIntent = Intent(Intent.ACTION_VIEW, storeListingUri)
-            SafeNavigator.navigateSafely { startActivity(browserIntent) }
+            SafeNavigator.navigateWithResult { startActivity(browserIntent) }
         }
     }
 }
