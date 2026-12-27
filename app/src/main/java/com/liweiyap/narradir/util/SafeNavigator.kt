@@ -35,12 +35,15 @@ object SafeNavigator {
         }
     }
 
-    fun navigateSafely(navCall: () -> Unit) {
+    fun navigateSafely(navCall: () -> Unit): Boolean {
         try {
             navCall()
         }
         catch (e: Exception) {
             e.printStackTrace()
+            return false
         }
+
+        return true
     }
 }
