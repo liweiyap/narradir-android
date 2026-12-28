@@ -23,10 +23,6 @@
         style="@style/HelpParagraphStyleAutosized" />
 
     <TextView
-        android:text="@string/privacy_subheading0_para2"
-        style="@style/HelpParagraphStyleAutosized" />
-
-    <TextView
         android:text="@string/privacy_subheading0_subsubheading0"
         style="@style/HelpSubsubheadingStyleAutosized" />
 
@@ -44,6 +40,23 @@
         style="@style/HelpParagraphStyleAutosized" />
 
     <TextView
+        android:text="@string/privacy_subheading1_para1"
+        style="@style/HelpParagraphStyleAutosized" />
+
+    <TextView
+        android:text="@string/privacy_subheading1_para2"
+        style="@style/HelpParagraphStyleAutosized" />
+
+    <TextView
+        android:text="@string/privacy_subheading1_subsubheading0"
+        style="@style/HelpSubsubheadingStyleAutosized" />
+
+    <TextView
+        android:id="@+id/pvcy_subheading1_subsubheading0_list0"
+        android:linksClickable="true"
+        style="@style/HelpListStyle" />
+
+    <TextView
         android:text="@string/privacy_subheading2"
         style="@style/HelpSubheadingStyleAutosized" />
 
@@ -52,17 +65,12 @@
         style="@style/HelpParagraphStyleAutosized" />
 
     <TextView
-        android:text="@string/privacy_subheading2_subsubheading0"
-        style="@style/HelpSubsubheadingStyleAutosized" />
-
-    <TextView
-        android:id="@+id/pvcy_subheading2_subsubheading0_list0"
-        android:linksClickable="true"
-        style="@style/HelpListStyle" />
-
-    <TextView
         android:text="@string/privacy_subheading3"
         style="@style/HelpSubheadingStyleAutosized" />
+
+    <TextView
+        android:text="@string/privacy_subheading3_para0"
+        style="@style/HelpParagraphStyleAutosized" />
 
     <TextView
         android:text="@string/privacy_subheading3_subsubheading0"
@@ -78,20 +86,24 @@
         style="@style/HelpSubheadingStyleAutosized" />
 
     <TextView
-        android:text="@string/privacy_subheading4_para0"
-        style="@style/HelpParagraphStyleAutosized" />
+        android:text="@string/privacy_subheading4_subsubheading0"
+        style="@style/HelpSubsubheadingStyleAutosized" />
 
     <TextView
-        android:text="@string/privacy_subheading4_para1"
-        style="@style/HelpParagraphStyleAutosized" />
+        android:id="@+id/pvcy_subheading4_subsubheading0_list0"
+        android:linksClickable="true"
+        style="@style/HelpListStyle" />
 
     <TextView
         android:text="@string/privacy_subheading5"
         style="@style/HelpSubheadingStyleAutosized" />
 
     <TextView
-        android:id="@+id/pvcy_subheading5_para0"
-        android:linksClickable="true"
+        android:text="@string/privacy_subheading5_para0"
+        style="@style/HelpParagraphStyleAutosized" />
+
+    <TextView
+        android:text="@string/privacy_subheading5_para1"
         style="@style/HelpParagraphStyleAutosized" />
 
     <TextView
@@ -99,7 +111,16 @@
         style="@style/HelpSubheadingStyleAutosized" />
 
     <TextView
-        android:text="@string/privacy_subheading6_para0"
+        android:id="@+id/pvcy_subheading6_para0"
+        android:linksClickable="true"
+        style="@style/HelpParagraphStyleAutosized" />
+
+    <TextView
+        android:text="@string/privacy_subheading7"
+        style="@style/HelpSubheadingStyleAutosized" />
+
+    <TextView
+        android:text="@string/privacy_subheading7_para0"
         style="@style/HelpParagraphStyleAutosized" />
 
 </LinearLayout>

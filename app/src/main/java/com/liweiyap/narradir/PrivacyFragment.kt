@@ -18,9 +18,10 @@ class PrivacyFragment: NarradirFragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         HtmlHelper.setText(view.findViewById(R.id.pvcy_subheading0_subsubheading0_list0), getString(R.string.privacy_subheading0_subsubheading0_list0))
-        HtmlHelper.setText(view.findViewById(R.id.pvcy_subheading2_subsubheading0_list0), getString(R.string.privacy_subheading2_subsubheading0_list0))
+        HtmlHelper.setText(view.findViewById(R.id.pvcy_subheading1_subsubheading0_list0), getString(R.string.privacy_subheading1_subsubheading0_list0))
         HtmlHelper.setText(view.findViewById(R.id.pvcy_subheading3_subsubheading0_list0), getString(R.string.privacy_subheading3_subsubheading0_list0))
-        HtmlHelper.setText(view.findViewById(R.id.pvcy_subheading5_para0), getString(R.string.privacy_subheading5_para0))
+        HtmlHelper.setText(view.findViewById(R.id.pvcy_subheading4_subsubheading0_list0), getString(R.string.privacy_subheading4_subsubheading0_list0))
+        HtmlHelper.setText(view.findViewById(R.id.pvcy_subheading6_para0), getString(R.string.privacy_subheading6_para0))
 
         val generalBackButton = view.findViewById<CustomTypefaceableObserverButton>(R.id.generalBackButton)
         val mainButton = view.findViewById<CustomTypefaceableObserverButton>(R.id.mainButton)

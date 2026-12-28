@@ -20,7 +20,9 @@ In compliance with laws in your region, the app might need to make Google Play A
 
 The app processes this age-related information locally on your device and uses it exclusively to determine whether you meet the minimum age requirements for app access. The app does not transmit this information to any external server, maintain a database of users' ages, or retain age-related information after the age eligibility check has been completed. Neither does the app use this information for advertising, marketing, analytics, profiling, or any purpose unrelated to age-appropriate access and legal compliance.
 
-The Age Signals API is provided by Google Play, which handles its own processes in accordance with Google's applicable terms and privacy policies. For further information, please refer to Google's privacy policy.
+The Age Signals API is provided by Google Play, which handles its own processes in accordance with Google's applicable terms and privacy policy.
+
+Link to Google's privacy policy
 
 *   [Google](https://policies.google.com/privacy)
 
