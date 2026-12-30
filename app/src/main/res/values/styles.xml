@@ -54,6 +54,16 @@
         <item name="android:layout_margin">5dp</item>
     </style>
 
+    <style name="DialogScrollViewLayoutStyle" parent="@android:style/Widget">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/dialog_horizontal_margin</item>
+        <item name="android:paddingEnd">@dimen/dialog_horizontal_margin</item>
+        <item name="android:fadeScrollbars">false</item>
+        <item name="android:scrollbarThumbVertical">@drawable/dialog_scrollbar_thumb</item>
+        <item name="android:scrollbarTrackVertical">@drawable/dialog_scrollbar_track</item>
+    </style>
+
     <style name="ArkhamRegTypefacedTextViewStyle" parent="@android:style/Widget.TextView">
         <item name="assetFontPath">fonts/Arkham_reg.TTF</item>
     </style>
@@ -403,5 +413,28 @@
     <style name="HelpSubsubheadingStyleAutosized" parent="HelpSubsubheadingStyleBase">
         <item name="autoSizeTextType">uniform</item>
         <item name="autoSizeMaxTextSize">@dimen/help_subsubheading_font_size</item>
+    </style>
+
+    <!-- textAppearance obtained from abc_alert_dialog_material.xml -->
+    <!-- padding values are simply from trial and error -->
+    <style name="DialogMessageStyle" parent="@android:style/Widget.TextView">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/dialog_message_padding</item>
+        <item name="android:paddingEnd">@dimen/dialog_message_padding</item>
+        <item name="android:paddingTop">@dimen/dialog_message_padding</item>
+        <item name="android:textAppearance">@style/TextAppearance.AppCompat.Subhead</item>
+    </style>
+
+    <style name="DialogCheckboxStyle" parent="@android:style/Widget.CompoundButton.CheckBox">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="buttonTint">@color/grey</item>
+        <item name="rippleColor">@color/grey</item>
+    </style>
+
+    <style name="DialogCheckboxLabelStyle" parent="@android:style/Widget.TextView">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>  <!-- prevents clickable area from stretching all the way to the end -->
     </style>
 </resources>

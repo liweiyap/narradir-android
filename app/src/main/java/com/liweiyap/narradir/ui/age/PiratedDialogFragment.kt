@@ -22,12 +22,13 @@ class PiratedDialogFragment: NarradirDialogFragmentBase() {
             }
         }
 
+        val message: TextView = body.findViewById(R.id.dialogMessage)
         val legalNote: String = getString(R.string.play_signals_legal_note)
+        message.text = getString(R.string.app_not_owned_dialog_msg, legalNote)
 
         val dialog = AlertDialog.Builder(requireActivity())
             .setIcon(R.drawable.ic_dialog_warning)
             .setTitle(getString(R.string.app_not_owned_dialog_title))
-            .setMessage(getString(R.string.app_not_owned_dialog_msg, legalNote))
             .setView(body)
             .setPositiveButton(R.string.positive_button_text) { _, _ ->
                 mNarradirControl?.playClickSound()
