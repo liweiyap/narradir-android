@@ -1,4 +1,6 @@
 <resources>
+    <!-- note: in v6.0, we added the DayNight option to allow the user to view the Age Signals dialog in light mode if the device default is light mode -->
+    <!-- however, the side-effect is that the window splash-screen background can now also be viewed in light mode, which is completely white and not as nice as in dark mode -->
     <style name="AppTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/kashmir_blue</item>
         <item name="colorOnPrimary">@android:color/white</item>

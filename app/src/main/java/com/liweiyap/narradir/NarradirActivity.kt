@@ -17,7 +17,7 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         setContentView(R.layout.activity_narradir)
 
         if (savedInstanceState != null) {
-            // Handle Activity recreation on config changes, e.g. change fontScale, or uiMode from light to dark,
+            // Handle Activity recreation on config changes, e.g. changing fontScale, or uiMode from light to dark,
             // otherwise we have temporarily inconsistent states with the destroyed and newly recreated AgeSignalsManagerWrapper
             // (could already have been resolved previously), and also duplicate dialogs might be shown.
             // Note: this must be done here rather than in the DialogFragment.
