@@ -8,17 +8,27 @@ The terms used in this Privacy Policy have the same meanings as in my Terms and 
 
 **I do not collect, use, or share your Personal Information, period.**
 
-I physically can't. I have nowhere to store it. I don't even have a server database to store it. So even if Kim Jong-un asked nicely to see your data, I wouldn't have anything to show him.
-
 Nonetheless, the app does use third party services that may collect information used to identify you.
 
 Link to privacy policy of third party service providers used by the app
 
 *   [Google Play Services](https://www.google.com/policies/privacy/)
 
+## Age-Related Information
+
+In compliance with laws in your region, the app might need to make Google Play Age Signals API requests. Through this API, Google Play may provide the app with your age range. This information may be based on age information provided by you, or your parent or guardian, or on age verification performed by Google Play, depending on the applicable jurisdiction.
+
+The app processes this age-related information locally on your device and uses it exclusively to determine whether you meet the minimum age requirements for app access. The app does not transmit this information to any external server, maintain a database of users' ages, or retain age-related information after the age eligibility check has been completed. Neither does the app use this information for advertising, marketing, analytics, profiling, or any purpose unrelated to age-appropriate access and legal compliance.
+
+The Age Signals API is provided by Google Play, which handles its own processes in accordance with Google's applicable terms and privacy policy.
+
+Link to Google's privacy policy
+
+*   [Google](https://policies.google.com/privacy)
+
 ## Log Data
 
-I want to inform you that whenever you use my Service, in a case of an error in the app I collect data and information (through third party products) on your phone called Log Data. This Log Data may include information such as your device name, operating system version, the configuration of the app when utilizing my Service, the time and date of your use of the Service, and other statistics.
+I want to inform you that whenever you use my Service, in a case of an error in the app, I collect data and information (through third party products) on your phone called Log Data. This Log Data may include information such as your device name, operating system version, the configuration of the app when utilizing my Service, the time and date of your use of the Service, and other statistics.
 
 ## Links to Other Sites
 

@@ -18,8 +18,8 @@ android {
         applicationId "com.liweiyap.narradir"
         minSdkVersion 24
         targetSdkVersion 37
-        versionCode 19
-        versionName "5.5"
+        versionCode 20
+        versionName "6.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
