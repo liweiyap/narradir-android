@@ -67,6 +67,8 @@ The overall app design was inspired by the [_One Night Ultimate Werewolf_](https
 
 The app developer would like to express his deepest gratitude to Rui Xiang Peh, Isla Lim, Darrell Wong, Li-Toong Yap, and Sascha Böhrkircher for their generous help in the internal testing of the app and in providing valuable feedback.
 
+In addition, the app developer would like to acknowledge Pierre-Yves Ricau, who developed the open-source library [LeakCanary](https://square.github.io/leakcanary/). This library has proven invaluable in detecting memory leaks during development and debugging.
+
 The app developer sincerely apologises in advance if he has forgotten to acknowledge/credit anybody else who needs to be acknowledged/credited.
 
 ## Important note

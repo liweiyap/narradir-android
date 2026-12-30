@@ -10,7 +10,6 @@
     <color name="pale_sky">#FF677379</color>
     <color name="yellow">#FFFFFF00</color>
     <color name="hemp">#FF9A7D70</color>
-    <color name="grey">#FF808080</color>
 
     <color name="portafino">#FFF5E9A2</color>
     <color name="yuma">#FFC8B876</color>
@@ -44,4 +43,11 @@
 
     <color name="crimson">#FFEE1E26</color>
     <color name="supernova">#FFFFBB33</color>  <!-- copied from @android:color/holo_orange_light -->
+
+    <color name="white_smoke">#FFEEEEEE</color>
+    <color name="silver">#FFC2C2C2</color>
+    <color name="grey">#FF808080</color>
+    <color name="mortar">#FF555555</color>
+    <color name="dialog_scrollbar_thumb_color">@color/mortar</color>
+    <color name="dialog_scrollbar_track_color">@color/silver</color>
 </resources>

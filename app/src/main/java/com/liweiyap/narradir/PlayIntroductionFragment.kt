@@ -37,6 +37,8 @@ class PlayIntroductionFragment: NarradirFragmentBase() {
         // just like how we navigate to other Fragments without one.
         // However, using a Bundle is just a trick to prevent the app from starting from the background with PlayIntroductionFragment,
         // which I as the developer personally dislike, with the audio already playing from the get-go.
+        // Note: the side-effect is that config changes, e.g. changing fontScale, or uiMode from light to dark,
+        // will also cause the app to exit from PlayIntroductionFragment. This will be handled further down below.
         var introSegmentArrayList: ArrayList<String>? = null
         var isStartedFromAvalon = true
         if (savedInstanceState == null) {
@@ -109,19 +111,21 @@ class PlayIntroductionFragment: NarradirFragmentBase() {
         pauseButton.addOnClickObserver {
             mNarradirControl?.playClickSound()
 
-            pauseButton.setText(
-                if (mAudioPlayer!!.isPlayingIntro())
-                    R.string.pause_button_text_state_inactive
-                else
-                    R.string.pause_button_text_state_active)
+            if (mAudioPlayer != null) {
+                pauseButton.setText(
+                    if (mAudioPlayer!!.isPlayingIntro())
+                        R.string.pause_button_text_state_inactive
+                    else
+                        R.string.pause_button_text_state_active)
 
-            mAudioPlayer?.toggle()
+                mAudioPlayer!!.toggle()
+            }
         }
 
         val stopButton = view.findViewById<CustomTypefaceableObserverButton>(R.id.playIntroLayoutStopButton)
         stopButton.addOnClickObserver { destroy() }
 
-        // handle Fragment recreation on config changes, e.g. change uiMode from light to dark whilst intro is playing,
+        // handle Fragment recreation on config changes, e.g. changing uiMode from light to dark whilst intro is playing,
         // otherwise Fragment is retained by viewLifecycleOwner, causing memory leak
         if (introSegmentArrayList.isNotEmpty()) {
             requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object: OnBackPressedCallback(true) {

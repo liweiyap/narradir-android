@@ -1,24 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/dialog_horizontal_margin">
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/DialogScrollViewLayoutStyle">
 
-    <CheckBox
-        android:id="@+id/dialogCheckbox"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:buttonTint="@color/grey"
-        app:rippleColor="@color/grey" />
+        android:orientation="vertical">
 
-    <!-- wrap_content for width prevents clickable area from stretching all the way to the end -->
-    <TextView
-        android:id="@+id/dialogCheckboxLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/acknowledge_button_text" />
+        <TextView
+            android:id="@+id/dialogMessage"
+            style="@style/DialogMessageStyle"
+            tools:text="In compliance with laws in your region, this app needs to make Google Play Age Signals API requests.\n\nYou are strongly encouraged to get your app from the Google Play Store instead."/>
 
-</LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <CheckBox
+                android:id="@+id/dialogCheckbox"
+                style="@style/DialogCheckboxStyle" />
+
+            <TextView
+                android:id="@+id/dialogCheckboxLabel"
+                style="@style/DialogCheckboxLabelStyle"
+                android:text="@string/acknowledge_button_text" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>
