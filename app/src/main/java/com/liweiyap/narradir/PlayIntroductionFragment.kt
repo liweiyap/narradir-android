@@ -121,11 +121,15 @@ class PlayIntroductionFragment: NarradirFragmentBase() {
         val stopButton = view.findViewById<CustomTypefaceableObserverButton>(R.id.playIntroLayoutStopButton)
         stopButton.addOnClickObserver { destroy() }
 
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object: OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                stopButton.performClick()
-            }
-        })
+        // handle Fragment recreation on config changes, e.g. change uiMode from light to dark whilst intro is playing,
+        // otherwise Fragment is retained by viewLifecycleOwner, causing memory leak
+        if (introSegmentArrayList.isNotEmpty()) {
+            requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object: OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    stopButton.performClick()
+                }
+            })
+        }
 
         // ----------------------------------------------------------------------
         // miscellaneous UI initialisation

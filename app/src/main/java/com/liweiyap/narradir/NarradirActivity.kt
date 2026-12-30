@@ -3,6 +3,7 @@ package com.liweiyap.narradir
 import android.os.Build
 import android.os.Bundle
 
+import com.liweiyap.narradir.ui.DialogHelper
 import com.liweiyap.narradir.ui.FullScreenActivity
 import com.liweiyap.narradir.util.INarradirControl
 import com.liweiyap.narradir.util.NarradirViewModel
@@ -14,6 +15,14 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_narradir)
+
+        if (savedInstanceState != null) {
+            // Handle Activity recreation on config changes, e.g. change fontScale, or uiMode from light to dark,
+            // otherwise we have temporarily inconsistent states with the destroyed and newly recreated AgeSignalsManagerWrapper
+            // (could already have been resolved previously), and also duplicate dialogs might be shown.
+            // Note: this must be done here rather than in the DialogFragment.
+            DialogHelper.dismissDialog(supportFragmentManager, getString(R.string.age_signals_dialog_tag))
+        }
 
         mViewModel = NarradirViewModel(this, getSharedPreferences(getString(R.string.shared_preferences_key), MODE_PRIVATE))
         mClickSoundGenerator = ClickSoundGenerator(this)
