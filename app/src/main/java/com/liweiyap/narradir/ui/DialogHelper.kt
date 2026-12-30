@@ -22,4 +22,14 @@ object DialogHelper {
         }
         dialog.show(fragmentManager, tag)
     }
+
+    fun dismissDialog(
+        fragmentManager: FragmentManager?,
+        tag: String?,
+    ) {
+        fragmentManager?.findFragmentByTag(tag)?.let {
+            // executes removal transaction immediately, in contrast to dismiss(), which simply schedules
+            (it as DialogFragment).dismissNow()
+        }
+    }
 }
