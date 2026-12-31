@@ -49,7 +49,7 @@ object DialogHelper {
      */
     fun applyActionButtonTextColors(context: Context?, dialog: AlertDialog?) {
         context?.let {
-            val colors = ContextCompat.getColorStateList(context, R.color.dialog_action_button_text)
+            val colors = ContextCompat.getColorStateList(context, R.color.dialog_action_button_text_color)
 
             for (action in ACTION_BUTTONS) {
                 dialog?.getButton(action)?.setTextColor(colors)
