@@ -29,11 +29,13 @@ class RetryCountdownDialogFragment: NarradirDialogFragmentBase() {
             it.mLastAgeSignalsRetryableWithCountdown = retryType
         }
 
+        val retryBtnText = getString(R.string.retry_button_text)
+
         val dialog = AlertDialog.Builder(requireActivity())
             .setIcon(R.drawable.ic_dialog_warning)
             .setTitle(title)
             .setMessage(message)
-            .setPositiveButton(getString(R.string.retry_button_text)) { _, _ ->
+            .setPositiveButton(retryBtnText) { _, _ ->
                 mNarradirControl?.playClickSound()
 
                 val isMax: Boolean = viewModel?.let {
@@ -45,10 +47,12 @@ class RetryCountdownDialogFragment: NarradirDialogFragmentBase() {
         dialog.setCanceledOnTouchOutside(false)
 
         dialog.setOnShowListener { dialog ->
+            destroyTimer()
+
             val retryBtn: Button = (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE)
             retryBtn.isEnabled = false
 
-            object : CountDownTimer(
+            mCountdownTimer = object : CountDownTimer(
                 retryType!!.getCurrentWaitDuration(viewModel?.mLastAgeSignalsRetryCount),
                 retryType.waitDurationStepMillis
             ) {
@@ -58,19 +62,32 @@ class RetryCountdownDialogFragment: NarradirDialogFragmentBase() {
                         // (https://developer.android.com/reference/java/util/Locale.html#default_locale)
                         locale = Locale.US,
                         format = "%s (%d)",
-                        getString(R.string.retry_button_text),
+                        retryBtnText,
                         // add one so it never displays zero
                         TimeUnit.MILLISECONDS.toSeconds(millisUntilFinished) + 1
                     )
                 }
 
                 override fun onFinish() {
-                    retryBtn.text = getString(R.string.retry_button_text)
+                    retryBtn.text = retryBtnText
                     retryBtn.isEnabled = true
+                    mCountdownTimer = null
                 }
             }.start()
         }
 
         return dialog
     }
+
+    override fun onDestroyView() {
+        destroyTimer()
+        super.onDestroyView()
+    }
+
+    private fun destroyTimer() {
+        mCountdownTimer?.cancel()
+        mCountdownTimer = null
+    }
+
+    private var mCountdownTimer: CountDownTimer? = null
 }

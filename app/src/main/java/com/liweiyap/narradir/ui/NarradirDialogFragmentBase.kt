@@ -3,6 +3,7 @@ package com.liweiyap.narradir.ui
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.appcompat.app.AlertDialog
 import androidx.core.net.toUri
 import androidx.fragment.app.DialogFragment
 import com.liweiyap.narradir.util.INarradirControl
@@ -27,6 +28,17 @@ abstract class NarradirDialogFragmentBase(doAutoDismissOnPause: Boolean = false)
     override fun onDetach() {
         super.onDetach()
         mNarradirControl = null
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // DialogFragment.onStart() calls mDialog.show().
+        // (see: https://android.googlesource.com/platform/frameworks/base/+/master/core/java/android/app/DialogFragment.java)
+        // Thus, at this point, the AlertDialog buttons have already been created.
+
+        (dialog as? AlertDialog)?.let {
+            DialogHelper.applyActionButtonTextColors(requireContext(), it)
+        }
     }
 
     override fun onPause() {
