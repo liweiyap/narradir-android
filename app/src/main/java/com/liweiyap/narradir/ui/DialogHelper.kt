@@ -1,10 +1,20 @@
 package com.liweiyap.narradir.ui
 
+import android.content.Context
 import android.os.Bundle
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import com.liweiyap.narradir.R
 
 object DialogHelper {
+    private val ACTION_BUTTONS: IntArray = intArrayOf(
+        AlertDialog.BUTTON_POSITIVE,
+        AlertDialog.BUTTON_NEGATIVE,
+        AlertDialog.BUTTON_NEUTRAL,
+    )
+
     fun showDialog(
         dialog: DialogFragment?,
         args: Bundle?,
@@ -30,6 +40,20 @@ object DialogHelper {
         fragmentManager?.findFragmentByTag(tag)?.let {
             // executes removal transaction immediately, in contrast to dismiss(), which simply schedules
             (it as DialogFragment).dismissNow()
+        }
+    }
+
+    /**
+     * Quick and dirty way to change button text colour without messing with font, ripple pattern, background colour, etc.
+     * (easier than XML)
+     */
+    fun applyActionButtonTextColors(context: Context?, dialog: AlertDialog?) {
+        context?.let {
+            val colors = ContextCompat.getColorStateList(context, R.color.dialog_action_button_text)
+
+            for (action in ACTION_BUTTONS) {
+                dialog?.getButton(action)?.setTextColor(colors)
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="bermuda_grey">#FF708D9A</color>
+    <color name="boticelli">#FF9AAFB9</color>  <!-- a bit off from #FF89A1AD (in Material Design colour swatch of bermuda grey) to also fit well enough with default dialog color in dark mode -->
     <color name="kashmir_blue">#FF5A748C</color>  <!-- a bit off from #FF577988 (in Material Design colour swatch of bermuda grey) to also fit well enough with yellow -->
     <color name="bismark">#FF4B6A78</color>
     <color name="dark_slate_grey">#FF324750</color>
@@ -50,4 +51,6 @@
     <color name="mortar">#FF555555</color>
     <color name="dialog_scrollbar_thumb_color">@color/mortar</color>
     <color name="dialog_scrollbar_track_color">@color/silver</color>
+    <color name="dialog_action_button_text_disabled_color">@color/grey</color>
+    <color name="dialog_action_button_text_enabled_color">@color/kashmir_blue</color>
 </resources>
