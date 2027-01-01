@@ -1,5 +1,6 @@
 package com.liweiyap.narradir.util.age
 
+import android.os.SystemClock
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 
@@ -13,6 +14,8 @@ class AgeSignalsState {
     var mLastRetryCount: Int = 0
     var mRetryDeadline: Long = 0L
 
+    private val mPendingDialogLiveData = MutableLiveData<AgeSignalsDialogData?>(null)
+
     fun setPendingDialog(data: AgeSignalsDialogData) {
         mPendingDialogLiveData.value = data
     }
@@ -21,5 +24,7 @@ class AgeSignalsState {
         mPendingDialogLiveData.value = null
     }
 
-    private val mPendingDialogLiveData = MutableLiveData<AgeSignalsDialogData?>(null)
+    fun canRetry(): Boolean {
+        return mRetryDeadline <= SystemClock.elapsedRealtime()
+    }
 }

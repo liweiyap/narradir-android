@@ -25,14 +25,6 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_narradir)
 
-        if (savedInstanceState != null) {
-            // Handle Activity recreation on config changes, e.g. changing fontScale, or uiMode from light to dark,
-            // otherwise we have temporarily inconsistent states with the destroyed and newly recreated AgeSignalsManagerWrapper
-            // (could already have been resolved previously), and also duplicate dialogs might be shown.
-            // Note: this must be done here rather than in the DialogFragment.
-            DialogHelper.dismissDialog(supportFragmentManager, getString(R.string.age_signals_dialog_tag))
-        }
-
         mViewModel.mAgeSignalsState.mPendingDialog.observe(this) { dialogData ->
             showAgeSignalsDialog(data = dialogData)
         }
@@ -81,10 +73,11 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         // - verification req -> retry
         // - verification req -> background -> retry -> foreground
         if (mAgeSignalsManagerWrapper != null &&
-            !mAgeSignalsManagerWrapper!!.isShowingCountdown() &&
-            // prevents a new request while a dialog is waiting to be displayed
+            // dialog can be dismissed whilst retry countdown timer is still active
+            mViewModel.mAgeSignalsState.canRetry() &&
+            // prevents a new request whilst a dialog is waiting to be displayed
             mViewModel.mAgeSignalsState.mPendingDialog.value == null &&
-            // prevents a new request while a dialog is already displayed
+            // prevents a new request whilst a dialog is already displayed
             !isShowingAgeSignalsDialog()
         ) {
             mAgeSignalsManagerWrapper!!.requestAgeSignals(activity = this, isRetryMax = false)

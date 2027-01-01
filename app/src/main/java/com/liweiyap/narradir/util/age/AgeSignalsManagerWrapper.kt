@@ -27,7 +27,6 @@ class AgeSignalsManagerWrapper(
 
     private var mUseCase: AgeSignalsUseCase = AgeSignalsUseCase.RELEASE
     private val mNewUseCase: AgeSignalsUseCase = AgeSignalsUseCase.RELEASE
-    private var mIsShowingCountdown: Boolean = false
 
     private val mAgeSignalsState: AgeSignalsState = ageSignalsState
     private val mDoHidePiratedDialog: Boolean = doHidePiratedDialog
@@ -84,10 +83,6 @@ class AgeSignalsManagerWrapper(
 
     fun updateUseCase() {
         mUseCase = mNewUseCase
-    }
-
-    fun isShowingCountdown(): Boolean {
-        return mIsShowingCountdown
     }
 
     fun requestAgeSignals(activity: FragmentActivity, isRetryMax: Boolean) {
@@ -147,7 +142,6 @@ class AgeSignalsManagerWrapper(
                         // Fallback to default behaviour.
                         mAgeSignalsState.mInProgress = false
                         mAgeSignalsState.mIsResolved = true
-                        mIsShowingCountdown = false
                     }
                     AgeSignalsStatus.VERIFICATION_REQUIRED -> {
                         // The user's age is unknown and the user is in an applicable jurisdiction or region
@@ -155,7 +149,6 @@ class AgeSignalsManagerWrapper(
                         // To obtain an age signal from Google Play in these regions, ask the user to
                         // visit the Play Store to resolve their status.
                         mAgeSignalsState.mInProgress = false
-                        mIsShowingCountdown = false
                         setPendingDialog(type = AgeSignalsDialogType.VERIFICATION_REQ, args = null)
                     }
                 }
@@ -177,7 +170,6 @@ class AgeSignalsManagerWrapper(
             .addOnSuccessListener { result ->
                 mAgeSignalsState.mInProgress = false
                 mAgeSignalsState.mIsResolved = true
-                mIsShowingCountdown = false
 
                 val lower: Int? = result.ageLower()
                 // null if ageSignalsStatus is NOT_SHARED or VERIFICATION_REQUIRED,
@@ -204,7 +196,6 @@ class AgeSignalsManagerWrapper(
         if (e !is AgeSignalsException) {
             mAgeSignalsState.mInProgress = false
             mAgeSignalsState.mIsResolved = true
-            mIsShowingCountdown = false
             return
         }
 
@@ -218,8 +209,6 @@ class AgeSignalsManagerWrapper(
             AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND,
             AgeSignalsErrorCode.PLAY_STORE_VERSION_OUTDATED,
             AgeSignalsErrorCode.PLAY_SERVICES_VERSION_OUTDATED -> {
-                mIsShowingCountdown = false
-
                 val args = Bundle()
                 args.putString(
                     mContext.getString(R.string.dialog_title_key),
@@ -272,14 +261,11 @@ class AgeSignalsManagerWrapper(
                     )
                 }
 
-                mIsShowingCountdown = !isRetryMax
-
                 setPendingDialog(type = if (isRetryMax) AgeSignalsDialogType.EXIT else AgeSignalsDialogType.RETRY_COUNTDOWN, args = args)
             }
             /* non-retryable */
             AgeSignalsErrorCode.SDK_VERSION_OUTDATED -> {
                 mAgeSignalsState.mIsResolved = true
-                mIsShowingCountdown = false
 
                 AppUpdateManagerFactory.create(mContext).appUpdateInfo
                     // Google Play's Task API is asynchronous
@@ -294,7 +280,6 @@ class AgeSignalsManagerWrapper(
             }
             AgeSignalsErrorCode.APP_NOT_OWNED -> {
                 mAgeSignalsState.mIsResolved = true
-                mIsShowingCountdown = false
 
                 if (!mDoHidePiratedDialog) {
                     setPendingDialog(type = AgeSignalsDialogType.PIRATED, args = null)
@@ -303,7 +288,6 @@ class AgeSignalsManagerWrapper(
             // AgeSignalsErrorCode.DEVICE_NOT_SUPPORTED
             else -> {
                 mAgeSignalsState.mIsResolved = true
-                mIsShowingCountdown = false
             }
         }
     }
