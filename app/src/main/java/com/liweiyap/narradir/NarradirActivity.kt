@@ -28,7 +28,11 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         mClickSoundGenerator = ClickSoundGenerator(this)
 
         if (FeatureSwitch.ARE_AGE_SIGNALS_ON) {
-            mAgeSignalsManagerWrapper = AgeSignalsManagerWrapper(applicationContext, this, mViewModel.mDoHidePiratedDialog)
+            mAgeSignalsManagerWrapper = AgeSignalsManagerWrapper(
+                applicationContext = mViewModel.getApplication(),
+                activity = this,
+                doHidePiratedDialog =  mViewModel.mDoHidePiratedDialog,
+            )
         }
     }
 

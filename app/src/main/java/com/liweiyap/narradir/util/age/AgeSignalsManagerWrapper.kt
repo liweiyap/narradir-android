@@ -35,11 +35,10 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     private var mIsShowingCountdown: Boolean = false
     private var mDoHidePiratedDialog: Boolean = false
 
-    private var mContext: Context?
+    private val mContext: Context = applicationContext
     private var mFragmentManager: FragmentManager? = null
 
     init {
-        mContext = applicationContext
         mFragmentManager = activity.supportFragmentManager
 
         initAgeSignalsManager()
@@ -64,7 +63,6 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     }
 
     fun destroy() {
-        mContext = null
         mFragmentManager = null
         mAgeSignalsManager = null
         mAccessRequest = null
@@ -72,12 +70,8 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     }
 
     fun initAgeSignalsManager() {
-        if (mContext == null) {
-            return
-        }
-
         if (mUseCase == AgeSignalsUseCase.RELEASE) {
-            mAgeSignalsManager = AgeSignalsManagerFactory.create(mContext!!)
+            mAgeSignalsManager = AgeSignalsManagerFactory.create(mContext)
         }
         else {
             val fake = FakeAgeSignalsManager()
@@ -122,10 +116,6 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
 
         mAgeSignalsManager!!.requestAgeSignalsAccess(mAccessRequest!!)
             .addOnSuccessListener { result ->
-                if (mContext == null) {
-                    return@addOnSuccessListener
-                }
-
                 // For eligible users in US states with laws requiring app stores to provide verified
                 // age information to developers, the in-app prompt is not triggered.
                 // Instead, users will be asked to verify or set up supervision when they visit the Play Store app.
@@ -172,7 +162,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                             VerificationReqDialogFragment(),
                             null,
                             mFragmentManager,
-                            mContext!!.getString(R.string.age_signals_dialog_tag),
+                            mContext.getString(R.string.age_signals_dialog_tag),
                         )
                     }
                 }
@@ -191,10 +181,6 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
         mAgeSignalsManager!!
             .checkAgeSignals(mRequest!!)
             .addOnSuccessListener { result ->
-                if (mContext == null) {
-                    return@addOnSuccessListener
-                }
-
                 mIsResolved = true
                 mIsShowingCountdown = false
 
@@ -204,17 +190,17 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                 if (lower != null && lower < 13) {
                     val args = Bundle()
                     args.putString(
-                        mContext!!.getString(R.string.dialog_title_key),
-                        mContext!!.getString(R.string.underage_dialog_title))
+                        mContext.getString(R.string.dialog_title_key),
+                        mContext.getString(R.string.underage_dialog_title))
                     args.putString(
-                        mContext!!.getString(R.string.dialog_msg_key),
-                        mContext!!.getString(R.string.underage_dialog_msg))
+                        mContext.getString(R.string.dialog_msg_key),
+                        mContext.getString(R.string.underage_dialog_msg))
 
                     DialogHelper.showDialog(
                         ExitDialogFragment(),
                         args,
                         mFragmentManager,
-                        mContext!!.getString(R.string.age_signals_dialog_tag),
+                        mContext.getString(R.string.age_signals_dialog_tag),
                     )
                 }
             }
@@ -225,7 +211,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     }
 
     private fun handleFailure(e: Exception, step: AgeSignalsStep, isRetryMax: Boolean) {
-        if (e !is AgeSignalsException || mContext == null) {
+        if (e !is AgeSignalsException) {
             return
         }
 
@@ -241,20 +227,20 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
 
                 val args = Bundle()
                 args.putString(
-                    mContext!!.getString(R.string.dialog_title_key),
+                    mContext.getString(R.string.dialog_title_key),
                     getDialogTitleFromAgeSignalsErrorCode(e.errorCode))
                 args.putString(
-                    mContext!!.getString(R.string.dialog_msg_key),
+                    mContext.getString(R.string.dialog_msg_key),
                     getDialogMessageFromAgeSignalsErrorCode(e.errorCode))
                 args.putSerializable(
-                    mContext!!.getString(R.string.age_signals_step_enum_key),
+                    mContext.getString(R.string.age_signals_step_enum_key),
                     step)
 
                 DialogHelper.showDialog(
                     RetryInfiniteDialogFragment(),
                     args,
                     mFragmentManager,
-                    mContext!!.getString(R.string.age_signals_dialog_tag),
+                    mContext.getString(R.string.age_signals_dialog_tag),
                 )
 
                 // if testing:
@@ -265,21 +251,21 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
             AgeSignalsErrorCode.CLIENT_TRANSIENT_ERROR,
             AgeSignalsErrorCode.INTERNAL_ERROR -> {
                 val title: String? = if (isRetryMax)
-                    mContext!!.getString(R.string.max_retries_exceeded_dialog_title)
+                    mContext.getString(R.string.max_retries_exceeded_dialog_title)
                 else
                     getDialogTitleFromAgeSignalsErrorCode(e.errorCode)
 
                 val message: String? = if (isRetryMax)
-                    mContext!!.getString(R.string.max_retries_exceeded_dialog_msg)
+                    mContext.getString(R.string.max_retries_exceeded_dialog_msg)
                 else
                     getDialogMessageFromAgeSignalsErrorCode(e.errorCode)
 
                 val args = Bundle()
                 args.putString(
-                    mContext!!.getString(R.string.dialog_title_key),
+                    mContext.getString(R.string.dialog_title_key),
                     title)
                 args.putString(
-                    mContext!!.getString(R.string.dialog_msg_key),
+                    mContext.getString(R.string.dialog_msg_key),
                     message)
 
                 if (isRetryMax) {
@@ -287,11 +273,11 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                 }
                 else {
                     args.putSerializable(
-                        mContext!!.getString(R.string.age_signals_step_enum_key),
+                        mContext.getString(R.string.age_signals_step_enum_key),
                         step)
 
                     args.putSerializable(
-                        mContext!!.getString(R.string.age_signals_retryable_with_countdown_enum_key),
+                        mContext.getString(R.string.age_signals_retryable_with_countdown_enum_key),
                         getRetryableWithCountdownFromAgeSignalsErrorCode(e.errorCode)
                     )
                 }
@@ -302,7 +288,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                     if (isRetryMax) ExitDialogFragment() else RetryCountdownDialogFragment(),
                     args,
                     mFragmentManager,
-                    mContext!!.getString(R.string.age_signals_dialog_tag),
+                    mContext.getString(R.string.age_signals_dialog_tag),
                 )
             }
             /* non-retryable */
@@ -310,19 +296,15 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                 mIsResolved = true
                 mIsShowingCountdown = false
 
-                AppUpdateManagerFactory.create(mContext!!).appUpdateInfo
+                AppUpdateManagerFactory.create(mContext).appUpdateInfo
                     // Google Play's Task API is asynchronous
                     .addOnSuccessListener { info ->
-                        if (mContext == null) {
-                            return@addOnSuccessListener
-                        }
-
                         if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
                             DialogHelper.showDialog(
                                 UpdateDialogFragment(),
                                 null,
                                 mFragmentManager,
-                                mContext!!.getString(R.string.age_signals_dialog_tag),
+                                mContext.getString(R.string.age_signals_dialog_tag),
                             )
                         }
                     }
@@ -339,7 +321,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                         PiratedDialogFragment(),
                         null,
                         mFragmentManager,
-                        mContext!!.getString(R.string.age_signals_dialog_tag),
+                        mContext.getString(R.string.age_signals_dialog_tag),
                     )
                 }
             }
@@ -352,49 +334,37 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     }
 
     private fun getDialogTitleFromAgeSignalsErrorCode(errorCode: Int): String? {
-        if (mContext == null) {
-            return null
-        }
-
         return when (errorCode) {
-            AgeSignalsErrorCode.API_NOT_AVAILABLE -> mContext!!.getString(R.string.api_not_available_dialog_title)
-            AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND -> mContext!!.getString(R.string.playstore_not_found_dialog_title)
-            AgeSignalsErrorCode.NETWORK_ERROR -> mContext!!.getString(R.string.network_error_dialog_title)
-            AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND -> mContext!!.getString(R.string.playsvcs_not_found_dialog_title)
-            AgeSignalsErrorCode.CANNOT_BIND_TO_SERVICE -> mContext!!.getString(R.string.cannot_bind_to_svc_dialog_title)
-            AgeSignalsErrorCode.PLAY_STORE_VERSION_OUTDATED -> mContext!!.getString(R.string.playstore_outdated_dialog_title)
-            AgeSignalsErrorCode.PLAY_SERVICES_VERSION_OUTDATED -> mContext!!.getString(R.string.playsvcs_outdated_dialog_title)
-            AgeSignalsErrorCode.CLIENT_TRANSIENT_ERROR -> mContext!!.getString(R.string.client_transient_error_dialog_title)
-            AgeSignalsErrorCode.INTERNAL_ERROR -> mContext!!.getString(R.string.internal_error_dialog_title)
+            AgeSignalsErrorCode.API_NOT_AVAILABLE -> mContext.getString(R.string.api_not_available_dialog_title)
+            AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND -> mContext.getString(R.string.playstore_not_found_dialog_title)
+            AgeSignalsErrorCode.NETWORK_ERROR -> mContext.getString(R.string.network_error_dialog_title)
+            AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND -> mContext.getString(R.string.playsvcs_not_found_dialog_title)
+            AgeSignalsErrorCode.CANNOT_BIND_TO_SERVICE -> mContext.getString(R.string.cannot_bind_to_svc_dialog_title)
+            AgeSignalsErrorCode.PLAY_STORE_VERSION_OUTDATED -> mContext.getString(R.string.playstore_outdated_dialog_title)
+            AgeSignalsErrorCode.PLAY_SERVICES_VERSION_OUTDATED -> mContext.getString(R.string.playsvcs_outdated_dialog_title)
+            AgeSignalsErrorCode.CLIENT_TRANSIENT_ERROR -> mContext.getString(R.string.client_transient_error_dialog_title)
+            AgeSignalsErrorCode.INTERNAL_ERROR -> mContext.getString(R.string.internal_error_dialog_title)
             else -> null
         }
     }
 
     private fun getDialogMessageFromAgeSignalsErrorCode(errorCode: Int): String? {
-        if (mContext == null) {
-            return null
-        }
-
-        val legalNote: String = mContext!!.getString(R.string.play_signals_legal_note)
+        val legalNote: String = mContext.getString(R.string.play_signals_legal_note)
         return when (errorCode) {
-            AgeSignalsErrorCode.API_NOT_AVAILABLE -> mContext!!.getString(R.string.api_not_available_dialog_msg, legalNote)
-            AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND -> mContext!!.getString(R.string.playstore_not_found_dialog_msg, legalNote)
-            AgeSignalsErrorCode.NETWORK_ERROR -> mContext!!.getString(R.string.network_error_dialog_msg, legalNote)
-            AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND -> mContext!!.getString(R.string.playsvcs_not_found_dialog_msg, legalNote)
-            AgeSignalsErrorCode.CANNOT_BIND_TO_SERVICE -> mContext!!.getString(R.string.cannot_bind_to_svc_dialog_msg, legalNote)
-            AgeSignalsErrorCode.PLAY_STORE_VERSION_OUTDATED -> mContext!!.getString(R.string.playstore_outdated_dialog_msg, legalNote)
-            AgeSignalsErrorCode.PLAY_SERVICES_VERSION_OUTDATED -> mContext!!.getString(R.string.playsvcs_outdated_dialog_msg, legalNote)
-            AgeSignalsErrorCode.CLIENT_TRANSIENT_ERROR -> mContext!!.getString(R.string.client_transient_error_dialog_msg, legalNote)
-            AgeSignalsErrorCode.INTERNAL_ERROR -> mContext!!.getString(R.string.internal_error_dialog_msg, legalNote)
+            AgeSignalsErrorCode.API_NOT_AVAILABLE -> mContext.getString(R.string.api_not_available_dialog_msg, legalNote)
+            AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND -> mContext.getString(R.string.playstore_not_found_dialog_msg, legalNote)
+            AgeSignalsErrorCode.NETWORK_ERROR -> mContext.getString(R.string.network_error_dialog_msg, legalNote)
+            AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND -> mContext.getString(R.string.playsvcs_not_found_dialog_msg, legalNote)
+            AgeSignalsErrorCode.CANNOT_BIND_TO_SERVICE -> mContext.getString(R.string.cannot_bind_to_svc_dialog_msg, legalNote)
+            AgeSignalsErrorCode.PLAY_STORE_VERSION_OUTDATED -> mContext.getString(R.string.playstore_outdated_dialog_msg, legalNote)
+            AgeSignalsErrorCode.PLAY_SERVICES_VERSION_OUTDATED -> mContext.getString(R.string.playsvcs_outdated_dialog_msg, legalNote)
+            AgeSignalsErrorCode.CLIENT_TRANSIENT_ERROR -> mContext.getString(R.string.client_transient_error_dialog_msg, legalNote)
+            AgeSignalsErrorCode.INTERNAL_ERROR -> mContext.getString(R.string.internal_error_dialog_msg, legalNote)
             else -> null
         }
     }
 
     private fun getRetryableWithCountdownFromAgeSignalsErrorCode(errorCode: Int): AgeSignalsRetryableWithCountdown? {
-        if (mContext == null) {
-            return null
-        }
-
         return when (errorCode) {
             AgeSignalsErrorCode.CANNOT_BIND_TO_SERVICE -> AgeSignalsRetryableWithCountdown.CANNOT_BIND_TO_SERVICE
             AgeSignalsErrorCode.CLIENT_TRANSIENT_ERROR -> AgeSignalsRetryableWithCountdown.CLIENT_TRANSIENT_ERROR
