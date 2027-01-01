@@ -11,6 +11,7 @@ import com.liweiyap.narradir.R
 import com.liweiyap.narradir.avalon.AvalonCharacterName
 import com.liweiyap.narradir.secrethitler.SecretHitlerCharacterName
 import com.liweiyap.narradir.util.age.AgeSignalsRetryableWithCountdown
+import com.liweiyap.narradir.util.age.AgeSignalsState
 
 class NarradirViewModel(application: Application): AndroidViewModel(application) {
     private val mApplication: Application = getApplication()
@@ -38,6 +39,7 @@ class NarradirViewModel(application: Application): AndroidViewModel(application)
     var mSecretHitlerExpectedGoodTotal: Int = SecretHitlerCharacterName.getDefaultNumberOfGoodCharacters()
     var mSecretHitlerExpectedEvilTotal: Int = SecretHitlerCharacterName.getDefaultNumberOfEvilCharacters()
 
+    val mAgeSignalsState = AgeSignalsState()
     var mLastAgeSignalsRetryableWithCountdown: AgeSignalsRetryableWithCountdown? = null
     var mLastAgeSignalsRetryCount: Int = 0
     var mDoHidePiratedDialog: Boolean = false

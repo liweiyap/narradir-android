@@ -31,6 +31,7 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
             mAgeSignalsManagerWrapper = AgeSignalsManagerWrapper(
                 applicationContext = mViewModel.getApplication(),
                 activity = this,
+                ageSignalsState = mViewModel.mAgeSignalsState,
                 doHidePiratedDialog =  mViewModel.mDoHidePiratedDialog,
             )
         }

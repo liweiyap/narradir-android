@@ -25,16 +25,21 @@ import com.liweiyap.narradir.ui.age.RetryInfiniteDialogFragment
 import com.liweiyap.narradir.ui.age.UpdateDialogFragment
 import com.liweiyap.narradir.ui.age.VerificationReqDialogFragment
 
-class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentActivity, doHidePiratedDialog: Boolean) {
+class AgeSignalsManagerWrapper(
+    applicationContext: Context,
+    activity: FragmentActivity,
+    ageSignalsState: AgeSignalsState,
+    doHidePiratedDialog: Boolean
+) {
     private var mAgeSignalsManager: AgeSignalsManager? = null
     private var mAccessRequest: AgeSignalsAccessRequest? = null
     private var mRequest: AgeSignalsRequest? = null
     private var mUseCase: AgeSignalsUseCase = AgeSignalsUseCase.RELEASE
     private val mNewUseCase: AgeSignalsUseCase = AgeSignalsUseCase.RELEASE
-    private var mIsResolved: Boolean = false
     private var mIsShowingCountdown: Boolean = false
-    private var mDoHidePiratedDialog: Boolean = false
 
+    private val mAgeSignalsState: AgeSignalsState = ageSignalsState
+    private val mDoHidePiratedDialog: Boolean = doHidePiratedDialog
     private val mContext: Context = applicationContext
     private var mFragmentManager: FragmentManager? = null
 
@@ -58,8 +63,6 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
             .build()
 
         mRequest = AgeSignalsRequest.builder().build()
-
-        mDoHidePiratedDialog = doHidePiratedDialog
     }
 
     fun destroy() {
@@ -110,10 +113,11 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
     }
 
     fun requestAgeSignals(isRetryMax: Boolean) {
-        if (mAccessRequest == null || mAgeSignalsManager == null || mIsResolved) {
+        if (mAccessRequest == null || mAgeSignalsManager == null || mAgeSignalsState.mIsResolved || mAgeSignalsState.mInProgress) {
             return
         }
 
+        mAgeSignalsState.mInProgress = true
         mAgeSignalsManager!!.requestAgeSignalsAccess(mAccessRequest!!)
             .addOnSuccessListener { result ->
                 // For eligible users in US states with laws requiring app stores to provide verified
@@ -148,7 +152,8 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                         // Your app won't get age signals in the API response.
                         // (user didn't share age range, parent rejected the request, or not eligible).
                         // Fallback to default behaviour.
-                        mIsResolved = true
+                        mAgeSignalsState.mIsResolved = true
+                        mAgeSignalsState.mInProgress = false
                         mIsShowingCountdown = false
                     }
                     AgeSignalsStatus.VERIFICATION_REQUIRED -> {
@@ -156,6 +161,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                         // where age verification and age signals sharing is mandatory.
                         // To obtain an age signal from Google Play in these regions, ask the user to
                         // visit the Play Store to resolve their status.
+                        mAgeSignalsState.mInProgress = false
                         mIsShowingCountdown = false
 
                         DialogHelper.showDialog(
@@ -175,13 +181,15 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
 
     fun checkSharedAgeSignals(isRetryMax: Boolean) {
         if (mRequest == null || mAgeSignalsManager == null) {
+            mAgeSignalsState.mInProgress = false
             return
         }
 
         mAgeSignalsManager!!
             .checkAgeSignals(mRequest!!)
             .addOnSuccessListener { result ->
-                mIsResolved = true
+                mAgeSignalsState.mIsResolved = true
+                mAgeSignalsState.mInProgress = false
                 mIsShowingCountdown = false
 
                 val lower: Int? = result.ageLower()
@@ -212,8 +220,13 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
 
     private fun handleFailure(e: Exception, step: AgeSignalsStep, isRetryMax: Boolean) {
         if (e !is AgeSignalsException) {
+            mAgeSignalsState.mIsResolved = true
+            mAgeSignalsState.mInProgress = false
+            mIsShowingCountdown = false
             return
         }
+
+        mAgeSignalsState.mInProgress = false
 
         when (e.errorCode) {
             /* retryable */
@@ -269,7 +282,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                     message)
 
                 if (isRetryMax) {
-                    mIsResolved = true
+                    mAgeSignalsState.mIsResolved = true
                 }
                 else {
                     args.putSerializable(
@@ -293,7 +306,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
             }
             /* non-retryable */
             AgeSignalsErrorCode.SDK_VERSION_OUTDATED -> {
-                mIsResolved = true
+                mAgeSignalsState.mIsResolved = true
                 mIsShowingCountdown = false
 
                 AppUpdateManagerFactory.create(mContext).appUpdateInfo
@@ -313,7 +326,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
                     // .addOnFailureListener {}
             }
             AgeSignalsErrorCode.APP_NOT_OWNED -> {
-                mIsResolved = true
+                mAgeSignalsState.mIsResolved = true
                 mIsShowingCountdown = false
 
                 if (!mDoHidePiratedDialog) {
@@ -327,7 +340,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
             }
             // AgeSignalsErrorCode.DEVICE_NOT_SUPPORTED
             else -> {
-                mIsResolved = true
+                mAgeSignalsState.mIsResolved = true
                 mIsShowingCountdown = false
             }
         }
