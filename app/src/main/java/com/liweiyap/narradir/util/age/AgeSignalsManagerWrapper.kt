@@ -151,6 +151,10 @@ class AgeSignalsManagerWrapper(
                         mAgeSignalsState.mInProgress = false
                         setPendingDialog(type = AgeSignalsDialogType.VERIFICATION_REQ, args = null)
                     }
+                    else -> {
+                        mAgeSignalsState.mInProgress = false
+                        mAgeSignalsState.mIsResolved = true
+                    }
                 }
             }
             .addOnFailureListener { e ->
@@ -164,6 +168,8 @@ class AgeSignalsManagerWrapper(
             mAgeSignalsState.mInProgress = false
             return
         }
+
+        mAgeSignalsState.mInProgress = true
 
         mAgeSignalsManager!!
             .checkAgeSignals(mRequest!!)
