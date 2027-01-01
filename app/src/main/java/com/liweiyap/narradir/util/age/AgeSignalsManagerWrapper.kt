@@ -19,13 +19,12 @@ import com.liweiyap.narradir.R
 
 class AgeSignalsManagerWrapper(
     applicationContext: Context,
-    activity: FragmentActivity,
     ageSignalsState: AgeSignalsState,
     doHidePiratedDialog: Boolean
 ) {
     private var mAgeSignalsManager: AgeSignalsManager? = null
-    private var mAccessRequest: AgeSignalsAccessRequest? = null
     private var mRequest: AgeSignalsRequest? = null
+
     private var mUseCase: AgeSignalsUseCase = AgeSignalsUseCase.RELEASE
     private val mNewUseCase: AgeSignalsUseCase = AgeSignalsUseCase.RELEASE
     private var mIsShowingCountdown: Boolean = false
@@ -36,21 +35,6 @@ class AgeSignalsManagerWrapper(
 
     init {
         initAgeSignalsManager()
-
-        // Bug in Age Signals SDK causing memory leak.
-        // Age Signals SDK may retain a strong reference to the Activity passed through
-        // AgeSignalsAccessRequest.setActivity(), even after the request completes.
-        // We see this with AgeSignalsManager, but not with FakeAgeSignalsManager,
-        // i.e. with AgeSignalsUseCase.RELEASE, which in development mode ends up with
-        // AgeSignalsErrorCode.APP_NOT_OWNED.
-        // See: https://issuetracker.google.com/u/1/issues/574997082
-        // To reproduce: navigate from app to developer options in device settings,
-        // switch from LtR to RtL (Linksläufiges Layout erzwingen), and then navigate back to app.
-        // Or simply switch between light and dark mode.
-        mAccessRequest = AgeSignalsAccessRequest.builder()
-            .setActivity(activity)
-            .build()
-
         mRequest = AgeSignalsRequest.builder().build()
     }
 
@@ -62,7 +46,6 @@ class AgeSignalsManagerWrapper(
         }
 
         mAgeSignalsManager = null
-        mAccessRequest = null
         mRequest = null
     }
 
@@ -107,16 +90,29 @@ class AgeSignalsManagerWrapper(
         return mIsShowingCountdown
     }
 
-    fun requestAgeSignals(isRetryMax: Boolean) {
-        if (mAccessRequest == null || mAgeSignalsManager == null || mAgeSignalsState.mIsResolved || mAgeSignalsState.mInProgress) {
+    fun requestAgeSignals(activity: FragmentActivity, isRetryMax: Boolean) {
+        if (mAgeSignalsManager == null || mAgeSignalsState.mIsResolved || mAgeSignalsState.mInProgress) {
             return
         }
 
         mAgeSignalsState.mInProgress = true
-        mAgeSignalsManager!!.requestAgeSignalsAccess(mAccessRequest!!)
-            .addOnSuccessListener { result ->
-                mAccessRequest = null
 
+        // Bug in Age Signals SDK causing memory leak.
+        // Age Signals SDK may retain a strong reference to the Activity passed through
+        // AgeSignalsAccessRequest.setActivity(), even after the request completes.
+        // We see this with AgeSignalsManager, but not with FakeAgeSignalsManager,
+        // i.e. with AgeSignalsUseCase.RELEASE, which in development mode ends up with
+        // AgeSignalsErrorCode.APP_NOT_OWNED.
+        // See: https://issuetracker.google.com/u/1/issues/574997082
+        // To reproduce: navigate from app to developer options in device settings,
+        // switch from LtR to RtL (Linksläufiges Layout erzwingen), and then navigate back to app.
+        // Or simply switch between light and dark mode.
+        val accessRequest = AgeSignalsAccessRequest.builder()
+            .setActivity(activity)
+            .build()
+
+        mAgeSignalsManager!!.requestAgeSignalsAccess(accessRequest)
+            .addOnSuccessListener { result ->
                 // For eligible users in US states with laws requiring app stores to provide verified
                 // age information to developers, the in-app prompt is not triggered.
                 // Instead, users will be asked to verify or set up supervision when they visit the Play Store app.
@@ -165,8 +161,6 @@ class AgeSignalsManagerWrapper(
                 }
             }
             .addOnFailureListener { e ->
-                mAccessRequest = null
-
                 // Handle API/Play Store connection and system errors
                 handleFailure(e, AgeSignalsStep.REQUEST_ACCESS, isRetryMax)
             }

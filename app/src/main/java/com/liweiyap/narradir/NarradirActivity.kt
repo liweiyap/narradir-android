@@ -42,7 +42,6 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         if (FeatureSwitch.ARE_AGE_SIGNALS_ON) {
             mAgeSignalsManagerWrapper = AgeSignalsManagerWrapper(
                 applicationContext = mViewModel.getApplication(),
-                activity = this,
                 ageSignalsState = mViewModel.mAgeSignalsState,
                 doHidePiratedDialog =  mViewModel.mDoHidePiratedDialog,
             )
@@ -88,7 +87,7 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
             // prevents a new request while a dialog is already displayed
             !isShowingAgeSignalsDialog()
         ) {
-            mAgeSignalsManagerWrapper!!.requestAgeSignals(isRetryMax = false)
+            mAgeSignalsManagerWrapper!!.requestAgeSignals(activity = this, isRetryMax = false)
         }
     }
 
@@ -118,7 +117,7 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         val isRetryMax = isMax && !isTestingNewFakeResponse
 
         if (step == AgeSignalsStep.REQUEST_ACCESS) {
-            mAgeSignalsManagerWrapper?.requestAgeSignals(isRetryMax)
+            mAgeSignalsManagerWrapper?.requestAgeSignals(activity = this, isRetryMax)
         }
         else if (step == AgeSignalsStep.CHECK_SHARED) {
             mAgeSignalsManagerWrapper?.checkSharedAgeSignals(isRetryMax)
