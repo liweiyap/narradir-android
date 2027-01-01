@@ -1,16 +1,26 @@
 package com.liweiyap.narradir.util
 
+import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 
 import androidx.core.content.edit
+import androidx.lifecycle.AndroidViewModel
 
 import com.liweiyap.narradir.R
 import com.liweiyap.narradir.avalon.AvalonCharacterName
 import com.liweiyap.narradir.secrethitler.SecretHitlerCharacterName
 import com.liweiyap.narradir.util.age.AgeSignalsRetryableWithCountdown
 
-class NarradirViewModel(context: Context, sharedPref: SharedPreferences) {
+class NarradirViewModel(application: Application): AndroidViewModel(application) {
+    private val mApplication: Application = getApplication()
+
+    private val mSharedPref: SharedPreferences =
+        mApplication.getSharedPreferences(
+            mApplication.getString(R.string.shared_preferences_key),
+            Context.MODE_PRIVATE,
+        )
+
     var mPauseDurationInMilliSecs: Long = 5000L
     var mBackgroundSoundVolume: Float = 1F
     var mNarrationVolume: Float = 1F
@@ -28,61 +38,46 @@ class NarradirViewModel(context: Context, sharedPref: SharedPreferences) {
     var mSecretHitlerExpectedGoodTotal: Int = SecretHitlerCharacterName.getDefaultNumberOfGoodCharacters()
     var mSecretHitlerExpectedEvilTotal: Int = SecretHitlerCharacterName.getDefaultNumberOfEvilCharacters()
 
-    private var mContext: Context?
-    private var mSharedPref: SharedPreferences?
-
     var mLastAgeSignalsRetryableWithCountdown: AgeSignalsRetryableWithCountdown? = null
     var mLastAgeSignalsRetryCount: Int = 0
     var mDoHidePiratedDialog: Boolean = false
 
     init {
-        mContext = context
-        mSharedPref = sharedPref
-        mPauseDurationInMilliSecs = sharedPref.getLong(context.getString(R.string.pause_duration_key), mPauseDurationInMilliSecs)
-        mBackgroundSoundVolume = sharedPref.getFloat(context.getString(R.string.background_volume_key), mBackgroundSoundVolume)
-        mNarrationVolume = sharedPref.getFloat(context.getString(R.string.narration_volume_key), mNarrationVolume)
-        mBackgroundSoundName = sharedPref.getString(context.getString(R.string.background_sound_name_key), context.getString(R.string.backgroundsound_none))!!
-        mDoHideBackgroundSoundHint = sharedPref.getBoolean(context.getString(R.string.do_hide_background_sound_hint_key), mDoHideBackgroundSoundHint)
-        mAvalonExpectedGoodTotal = sharedPref.getInt(context.getString(R.string.good_player_number_avalon_key), mAvalonExpectedGoodTotal)
-        mAvalonExpectedEvilTotal = sharedPref.getInt(context.getString(R.string.evil_player_number_avalon_key), mAvalonExpectedEvilTotal)
-        mIsMerlinChecked = sharedPref.getBoolean(context.getString(R.string.is_merlin_checked_key), mIsMerlinChecked)
-        mIsPercivalChecked = sharedPref.getBoolean(context.getString(R.string.is_percival_checked_key), mIsPercivalChecked)
-        mIsMorganaChecked = sharedPref.getBoolean(context.getString(R.string.is_morgana_checked_key), mIsMorganaChecked)
-        mIsMordredChecked = sharedPref.getBoolean(context.getString(R.string.is_mordred_checked_key), mIsMordredChecked)
-        mIsOberonChecked = sharedPref.getBoolean(context.getString(R.string.is_oberon_checked_key), mIsOberonChecked)
-        mSecretHitlerExpectedGoodTotal = sharedPref.getInt(context.getString(R.string.good_player_number_secrethitler_key), mSecretHitlerExpectedGoodTotal)
-        mSecretHitlerExpectedEvilTotal = sharedPref.getInt(context.getString(R.string.evil_player_number_secrethitler_key), mSecretHitlerExpectedEvilTotal)
-        mDoHidePiratedDialog = sharedPref.getBoolean(context.getString(R.string.do_hide_pirated_dialog_key), mDoHidePiratedDialog)
-    }
-
-    @Synchronized
-    fun destroy() {
-        mContext = null
-        mSharedPref = null
+        mPauseDurationInMilliSecs = mSharedPref.getLong(mApplication.getString(R.string.pause_duration_key), mPauseDurationInMilliSecs)
+        mBackgroundSoundVolume = mSharedPref.getFloat(mApplication.getString(R.string.background_volume_key), mBackgroundSoundVolume)
+        mNarrationVolume = mSharedPref.getFloat(mApplication.getString(R.string.narration_volume_key), mNarrationVolume)
+        mBackgroundSoundName = mSharedPref.getString(mApplication.getString(R.string.background_sound_name_key), mApplication.getString(R.string.backgroundsound_none))!!
+        mDoHideBackgroundSoundHint = mSharedPref.getBoolean(mApplication.getString(R.string.do_hide_background_sound_hint_key), mDoHideBackgroundSoundHint)
+        mAvalonExpectedGoodTotal = mSharedPref.getInt(mApplication.getString(R.string.good_player_number_avalon_key), mAvalonExpectedGoodTotal)
+        mAvalonExpectedEvilTotal = mSharedPref.getInt(mApplication.getString(R.string.evil_player_number_avalon_key), mAvalonExpectedEvilTotal)
+        mIsMerlinChecked = mSharedPref.getBoolean(mApplication.getString(R.string.is_merlin_checked_key), mIsMerlinChecked)
+        mIsPercivalChecked = mSharedPref.getBoolean(mApplication.getString(R.string.is_percival_checked_key), mIsPercivalChecked)
+        mIsMorganaChecked = mSharedPref.getBoolean(mApplication.getString(R.string.is_morgana_checked_key), mIsMorganaChecked)
+        mIsMordredChecked = mSharedPref.getBoolean(mApplication.getString(R.string.is_mordred_checked_key), mIsMordredChecked)
+        mIsOberonChecked = mSharedPref.getBoolean(mApplication.getString(R.string.is_oberon_checked_key), mIsOberonChecked)
+        mSecretHitlerExpectedGoodTotal = mSharedPref.getInt(mApplication.getString(R.string.good_player_number_secrethitler_key), mSecretHitlerExpectedGoodTotal)
+        mSecretHitlerExpectedEvilTotal = mSharedPref.getInt(mApplication.getString(R.string.evil_player_number_secrethitler_key), mSecretHitlerExpectedEvilTotal)
+        mDoHidePiratedDialog = mSharedPref.getBoolean(mApplication.getString(R.string.do_hide_pirated_dialog_key), mDoHidePiratedDialog)
     }
 
     fun savePreferences() {
-        if (mContext == null || mSharedPref == null) {
-            return
-        }
-
-        mSharedPref!!.edit {
-            remove(mContext!!.getString(R.string.background_sound_key))  // this line may be removed in future
-            putLong(mContext!!.getString(R.string.pause_duration_key), mPauseDurationInMilliSecs)
-            putString(mContext!!.getString(R.string.background_sound_name_key), mBackgroundSoundName)
-            putFloat(mContext!!.getString(R.string.background_volume_key), mBackgroundSoundVolume)
-            putFloat(mContext!!.getString(R.string.narration_volume_key), mNarrationVolume)
-            putBoolean(mContext!!.getString(R.string.do_hide_background_sound_hint_key), mDoHideBackgroundSoundHint)
-            putInt(mContext!!.getString(R.string.good_player_number_avalon_key), mAvalonExpectedGoodTotal)
-            putInt(mContext!!.getString(R.string.evil_player_number_avalon_key), mAvalonExpectedEvilTotal)
-            putBoolean(mContext!!.getString(R.string.is_merlin_checked_key), mIsMerlinChecked)
-            putBoolean(mContext!!.getString(R.string.is_percival_checked_key), mIsPercivalChecked)
-            putBoolean(mContext!!.getString(R.string.is_morgana_checked_key), mIsMorganaChecked)
-            putBoolean(mContext!!.getString(R.string.is_mordred_checked_key), mIsMordredChecked)
-            putBoolean(mContext!!.getString(R.string.is_oberon_checked_key), mIsOberonChecked)
-            putInt(mContext!!.getString(R.string.good_player_number_secrethitler_key), mSecretHitlerExpectedGoodTotal)
-            putInt(mContext!!.getString(R.string.evil_player_number_secrethitler_key), mSecretHitlerExpectedEvilTotal)
-            putBoolean(mContext!!.getString(R.string.do_hide_pirated_dialog_key), mDoHidePiratedDialog)
+        mSharedPref.edit {
+            remove(mApplication.getString(R.string.background_sound_key))  // this line may be removed in future
+            putLong(mApplication.getString(R.string.pause_duration_key), mPauseDurationInMilliSecs)
+            putString(mApplication.getString(R.string.background_sound_name_key), mBackgroundSoundName)
+            putFloat(mApplication.getString(R.string.background_volume_key), mBackgroundSoundVolume)
+            putFloat(mApplication.getString(R.string.narration_volume_key), mNarrationVolume)
+            putBoolean(mApplication.getString(R.string.do_hide_background_sound_hint_key), mDoHideBackgroundSoundHint)
+            putInt(mApplication.getString(R.string.good_player_number_avalon_key), mAvalonExpectedGoodTotal)
+            putInt(mApplication.getString(R.string.evil_player_number_avalon_key), mAvalonExpectedEvilTotal)
+            putBoolean(mApplication.getString(R.string.is_merlin_checked_key), mIsMerlinChecked)
+            putBoolean(mApplication.getString(R.string.is_percival_checked_key), mIsPercivalChecked)
+            putBoolean(mApplication.getString(R.string.is_morgana_checked_key), mIsMorganaChecked)
+            putBoolean(mApplication.getString(R.string.is_mordred_checked_key), mIsMordredChecked)
+            putBoolean(mApplication.getString(R.string.is_oberon_checked_key), mIsOberonChecked)
+            putInt(mApplication.getString(R.string.good_player_number_secrethitler_key), mSecretHitlerExpectedGoodTotal)
+            putInt(mApplication.getString(R.string.evil_player_number_secrethitler_key), mSecretHitlerExpectedEvilTotal)
+            putBoolean(mApplication.getString(R.string.do_hide_pirated_dialog_key), mDoHidePiratedDialog)
         }
     }
 
@@ -93,10 +88,7 @@ class NarradirViewModel(context: Context, sharedPref: SharedPreferences) {
         get() = (loadLastSelectedGame() == GAMEID_SECRETHITLER)
 
     fun loadLastSelectedGame(): Int {
-        return if ((mContext == null) || (mSharedPref == null))
-            GAMEID_AVALON
-        else
-            mSharedPref!!.getInt(mContext!!.getString(R.string.last_selected_game_key), GAMEID_AVALON)
+        return mSharedPref.getInt(mApplication.getString(R.string.last_selected_game_key), GAMEID_AVALON)
     }
 
     fun saveAvalonLastSelected() {
@@ -108,12 +100,8 @@ class NarradirViewModel(context: Context, sharedPref: SharedPreferences) {
     }
 
     fun saveLastSelectedGame(gameId: Int) {
-        if (mContext == null || mSharedPref == null) {
-            return
-        }
-
-        mSharedPref!!.edit {
-            putInt(mContext!!.getString(R.string.last_selected_game_key), gameId)
+        mSharedPref.edit {
+            putInt(mApplication.getString(R.string.last_selected_game_key), gameId)
         }
     }
 

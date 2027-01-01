@@ -2,7 +2,7 @@ package com.liweiyap.narradir
 
 import android.os.Build
 import android.os.Bundle
-
+import androidx.activity.viewModels
 import com.liweiyap.narradir.ui.DialogHelper
 import com.liweiyap.narradir.ui.FullScreenActivity
 import com.liweiyap.narradir.util.FeatureSwitch
@@ -25,11 +25,10 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
             DialogHelper.dismissDialog(supportFragmentManager, getString(R.string.age_signals_dialog_tag))
         }
 
-        mViewModel = NarradirViewModel(this, getSharedPreferences(getString(R.string.shared_preferences_key), MODE_PRIVATE))
         mClickSoundGenerator = ClickSoundGenerator(this)
 
         if (FeatureSwitch.ARE_AGE_SIGNALS_ON) {
-            mAgeSignalsManagerWrapper = AgeSignalsManagerWrapper(applicationContext, this, mViewModel!!.mDoHidePiratedDialog)
+            mAgeSignalsManagerWrapper = AgeSignalsManagerWrapper(applicationContext, this, mViewModel.mDoHidePiratedDialog)
         }
     }
 
@@ -38,9 +37,6 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
 
         mClickSoundGenerator?.freeResources()
         mClickSoundGenerator = null
-
-        mViewModel?.destroy()
-        mViewModel = null
 
         mAgeSignalsManagerWrapper?.destroy()
         mAgeSignalsManagerWrapper = null
@@ -62,7 +58,7 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         }
     }
 
-    override fun getViewModel(): NarradirViewModel? {
+    override fun getViewModel(): NarradirViewModel {
         return mViewModel
     }
 
@@ -117,6 +113,6 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
     }
 
     private var mClickSoundGenerator: ClickSoundGenerator? = null
-    private var mViewModel: NarradirViewModel? = null
+    private val mViewModel: NarradirViewModel by viewModels()
     private var mAgeSignalsManagerWrapper: AgeSignalsManagerWrapper? = null
 }
