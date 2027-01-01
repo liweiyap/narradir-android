@@ -438,5 +438,6 @@
     <style name="DialogCheckboxLabelStyle" parent="@android:style/Widget.TextView">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>  <!-- prevents clickable area from stretching all the way to the end -->
+        <item name="android:textColor">@color/dialog_checkbox_color</item>
     </style>
 </resources>
