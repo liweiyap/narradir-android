@@ -62,6 +62,17 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
     override fun onResume() {
         super.onResume()
 
+        // Google Play Age Signals API does not provide a mechanism to cancel requests,
+        // which e.g. haven't been completed before current Activity is suddenly destroyed.
+        // We need to allow the in-flight request to finish after Activity recreation,
+        // i.e. consider onResume() in conjunction with config changes. The following can occur:
+        // 1. Activity A starts a request.
+        // 2. Activity A is destroyed.
+        // 3. The original request completes with some pending dialog type.
+        // 4. The callback sets mInProgress = false and publishes pending dialog data.
+        // 5. Activity B is created and displays the pending dialog.
+        // 6. Activity B reaches onResume().
+        //
         // test:
         // - exit -> background -> foreground
         // - verification req -> shared
@@ -70,7 +81,13 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         // - verification req -> background -> not underage -> foreground
         // - verification req -> retry
         // - verification req -> background -> retry -> foreground
-        if (mAgeSignalsManagerWrapper != null && !mAgeSignalsManagerWrapper!!.isShowingCountdown()) {
+        if (mAgeSignalsManagerWrapper != null &&
+            !mAgeSignalsManagerWrapper!!.isShowingCountdown() &&
+            // prevents a new request while a dialog is waiting to be displayed
+            mViewModel.mAgeSignalsState.mPendingDialog.value == null &&
+            // prevents a new request while a dialog is already displayed
+            !isShowingAgeSignalsDialog()
+        ) {
             mAgeSignalsManagerWrapper!!.requestAgeSignals(isRetryMax = false)
         }
     }
@@ -151,6 +168,10 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
             supportFragmentManager,
             getString(R.string.age_signals_dialog_tag),
         )
+    }
+
+    private fun isShowingAgeSignalsDialog(): Boolean {
+        return supportFragmentManager.findFragmentByTag(getString(R.string.age_signals_dialog_tag)) != null
     }
 
     private var mClickSoundGenerator: ClickSoundGenerator? = null

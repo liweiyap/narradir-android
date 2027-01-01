@@ -55,6 +55,12 @@ class AgeSignalsManagerWrapper(
     }
 
     fun destroy() {
+        // If a request is running, we preserve the resources needed by its asynchronous callbacks.
+        // The old wrapper instance can finish its work without needing the old Activity.
+        if (mAgeSignalsState.mInProgress) {
+            return
+        }
+
         mAgeSignalsManager = null
         mAccessRequest = null
         mRequest = null
@@ -108,6 +114,8 @@ class AgeSignalsManagerWrapper(
         mAgeSignalsState.mInProgress = true
         mAgeSignalsManager!!.requestAgeSignalsAccess(mAccessRequest!!)
             .addOnSuccessListener { result ->
+                mAccessRequest = null
+
                 // For eligible users in US states with laws requiring app stores to provide verified
                 // age information to developers, the in-app prompt is not triggered.
                 // Instead, users will be asked to verify or set up supervision when they visit the Play Store app.
@@ -140,8 +148,8 @@ class AgeSignalsManagerWrapper(
                         // Your app won't get age signals in the API response.
                         // (user didn't share age range, parent rejected the request, or not eligible).
                         // Fallback to default behaviour.
-                        mAgeSignalsState.mIsResolved = true
                         mAgeSignalsState.mInProgress = false
+                        mAgeSignalsState.mIsResolved = true
                         mIsShowingCountdown = false
                     }
                     AgeSignalsStatus.VERIFICATION_REQUIRED -> {
@@ -156,6 +164,8 @@ class AgeSignalsManagerWrapper(
                 }
             }
             .addOnFailureListener { e ->
+                mAccessRequest = null
+
                 // Handle API/Play Store connection and system errors
                 handleFailure(e, AgeSignalsStep.REQUEST_ACCESS, isRetryMax)
             }
@@ -170,8 +180,8 @@ class AgeSignalsManagerWrapper(
         mAgeSignalsManager!!
             .checkAgeSignals(mRequest!!)
             .addOnSuccessListener { result ->
-                mAgeSignalsState.mIsResolved = true
                 mAgeSignalsState.mInProgress = false
+                mAgeSignalsState.mIsResolved = true
                 mIsShowingCountdown = false
 
                 val lower: Int? = result.ageLower()
@@ -197,8 +207,8 @@ class AgeSignalsManagerWrapper(
 
     private fun handleFailure(e: Exception, step: AgeSignalsStep, isRetryMax: Boolean) {
         if (e !is AgeSignalsException) {
-            mAgeSignalsState.mIsResolved = true
             mAgeSignalsState.mInProgress = false
+            mAgeSignalsState.mIsResolved = true
             mIsShowingCountdown = false
             return
         }
