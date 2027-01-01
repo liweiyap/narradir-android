@@ -8,7 +8,7 @@ import com.liweiyap.narradir.ui.NarradirDialogFragmentBase
 import com.liweiyap.narradir.util.BundleHelper
 import com.liweiyap.narradir.util.age.AgeSignalsStep
 
-class RetryInfiniteDialogFragment: NarradirDialogFragmentBase(doAutoDismissOnPause = true) {
+class RetryInfiniteDialogFragment: NarradirDialogFragmentBase() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val args = requireArguments()
         val title = args.getString(getString(R.string.dialog_title_key))

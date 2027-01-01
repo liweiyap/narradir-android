@@ -10,9 +10,7 @@ import com.liweiyap.narradir.util.INarradirControl
 import com.liweiyap.narradir.util.NarradirViewModel
 import com.liweiyap.narradir.util.SafeNavigator
 
-abstract class NarradirDialogFragmentBase(doAutoDismissOnPause: Boolean = false): DialogFragment() {
-    private val mDoAutoDismissOnPause: Boolean = doAutoDismissOnPause
-
+abstract class NarradirDialogFragmentBase: DialogFragment() {
     override fun onAttach(context: Context) {
         super.onAttach(context)
 
@@ -38,14 +36,6 @@ abstract class NarradirDialogFragmentBase(doAutoDismissOnPause: Boolean = false)
 
         (dialog as? AlertDialog)?.let {
             DialogHelper.applyActionButtonTextColors(requireContext(), it)
-        }
-    }
-
-    override fun onPause() {
-        super.onPause()
-
-        if (mDoAutoDismissOnPause) {
-            dismiss()
         }
     }
 

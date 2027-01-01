@@ -9,7 +9,7 @@ import com.liweiyap.narradir.R
 import com.liweiyap.narradir.ui.NarradirDialogFragmentBase
 import com.liweiyap.narradir.util.SafeNavigator
 
-class VerificationReqDialogFragment: NarradirDialogFragmentBase(doAutoDismissOnPause = true) {
+class VerificationReqDialogFragment: NarradirDialogFragmentBase() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = AlertDialog.Builder(requireActivity())
             .setIcon(R.drawable.ic_dialog_warning)
