@@ -90,6 +90,7 @@ class AgeSignalsManagerWrapper(
                 fake.setNextAgeSignalsException(error)
             }
 
+            // for testing: wrap the FakeAgeSignalsManager in a DelayedFakeAgeSignalsManager
             mAgeSignalsManager = fake
         }
     }
