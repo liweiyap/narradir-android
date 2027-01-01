@@ -4,4 +4,5 @@
     <color name="dialog_scrollbar_track_color">@color/white_smoke</color>
     <color name="dialog_action_button_text_disabled_color">@color/silver</color>
     <color name="dialog_action_button_text_enabled_color">@color/boticelli</color>
+    <color name="dialog_checkbox_color">@color/boticelli</color>
 </resources>

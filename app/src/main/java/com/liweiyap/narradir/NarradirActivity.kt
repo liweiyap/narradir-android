@@ -5,6 +5,7 @@ import android.os.Bundle
 
 import com.liweiyap.narradir.ui.DialogHelper
 import com.liweiyap.narradir.ui.FullScreenActivity
+import com.liweiyap.narradir.util.FeatureSwitch
 import com.liweiyap.narradir.util.INarradirControl
 import com.liweiyap.narradir.util.NarradirViewModel
 import com.liweiyap.narradir.util.age.AgeSignalsManagerWrapper
@@ -26,7 +27,10 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
 
         mViewModel = NarradirViewModel(this, getSharedPreferences(getString(R.string.shared_preferences_key), MODE_PRIVATE))
         mClickSoundGenerator = ClickSoundGenerator(this)
-        mAgeSignalsManagerWrapper = AgeSignalsManagerWrapper(applicationContext, this, mViewModel!!.mDoHidePiratedDialog)
+
+        if (FeatureSwitch.ARE_AGE_SIGNALS_ON) {
+            mAgeSignalsManagerWrapper = AgeSignalsManagerWrapper(applicationContext, this, mViewModel!!.mDoHidePiratedDialog)
+        }
     }
 
     override fun onDestroy() {

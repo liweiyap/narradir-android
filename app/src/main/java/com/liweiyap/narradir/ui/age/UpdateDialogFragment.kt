@@ -18,8 +18,8 @@ class UpdateDialogFragment: NarradirDialogFragmentBase() {
                 mNarradirControl?.playClickSound()
 
                 // any unexpected cases should have been handled before this dialog is shown, e.g.
-                // no play store installed: @see com.liweiyap.narradir.util.age.AgeSignalsUseCase.DEBUG_PLAY_STORE_NOT_FOUND
-                // no internet connection (?): @see com.liweiyap.narradir.util.age.AgeSignalsUseCase.DEBUG_NETWORK_ERROR
+                // no play store installed: @see AgeSignalsUseCase.DEBUG_PLAY_STORE_NOT_FOUND
+                // no internet connection (?): @see AgeSignalsUseCase.DEBUG_NETWORK_ERROR
                 navigateToPlayStoreListing()
             }
             .create()

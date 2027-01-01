@@ -53,4 +53,5 @@
     <color name="dialog_scrollbar_track_color">@color/silver</color>
     <color name="dialog_action_button_text_disabled_color">@color/grey</color>
     <color name="dialog_action_button_text_enabled_color">@color/kashmir_blue</color>
+    <color name="dialog_checkbox_color">@color/kashmir_blue</color>
 </resources>

@@ -53,6 +53,7 @@ class AgeSignalsManagerWrapper(applicationContext: Context, activity: FragmentAc
         // See: https://issuetracker.google.com/u/1/issues/574997082
         // To reproduce: navigate from app to developer options in device settings,
         // switch from LtR to RtL (Linksläufiges Layout erzwingen), and then navigate back to app.
+        // Or simply switch between light and dark mode.
         mAccessRequest = AgeSignalsAccessRequest.builder()
             .setActivity(activity)
             .build()
