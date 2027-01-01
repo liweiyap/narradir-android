@@ -3,12 +3,14 @@ package com.liweiyap.narradir.ui.age
 import android.app.Dialog
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.os.SystemClock
 import android.widget.Button
 import androidx.appcompat.app.AlertDialog
 import com.liweiyap.narradir.R
 import com.liweiyap.narradir.ui.NarradirDialogFragmentBase
 import com.liweiyap.narradir.util.BundleHelper
 import com.liweiyap.narradir.util.age.AgeSignalsRetryableWithCountdown
+import com.liweiyap.narradir.util.age.AgeSignalsState
 import com.liweiyap.narradir.util.age.AgeSignalsStep
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -19,14 +21,18 @@ class RetryCountdownDialogFragment: NarradirDialogFragmentBase() {
         val args = requireArguments()
         val title = args.getString(getString(R.string.dialog_title_key))
         val message = args.getString(getString(R.string.dialog_msg_key))
-        val step = BundleHelper.getSerializable<AgeSignalsStep>(args, getString(R.string.age_signals_step_enum_key))
-        val retryType = BundleHelper.getSerializable<AgeSignalsRetryableWithCountdown>(args, getString(R.string.age_signals_retryable_with_countdown_enum_key))
+        val step = BundleHelper.requireSerializable<AgeSignalsStep>(args, getString(R.string.age_signals_step_enum_key))
+        val retryType = BundleHelper.requireSerializable<AgeSignalsRetryableWithCountdown>(args, getString(R.string.age_signals_retryable_with_countdown_enum_key))
 
         viewModel?.let {
-            if (it.mLastAgeSignalsRetryableWithCountdown != retryType) {
-                it.mLastAgeSignalsRetryCount = 0
+            val ageSignalsState: AgeSignalsState = it.mAgeSignalsState
+
+            if (ageSignalsState.mLastRetryableWithCountdown != retryType) {
+                ageSignalsState.mLastRetryCount = 0
+                ageSignalsState.mRetryDeadline = 0L
             }
-            it.mLastAgeSignalsRetryableWithCountdown = retryType
+
+            ageSignalsState.mLastRetryableWithCountdown = retryType
         }
 
         val retryBtnText = getString(R.string.retry_button_text)
@@ -39,8 +45,10 @@ class RetryCountdownDialogFragment: NarradirDialogFragmentBase() {
                 mNarradirControl?.playClickSound()
 
                 val isMax: Boolean = viewModel?.let {
-                    ++it.mLastAgeSignalsRetryCount >= (retryType!!.retryMax)
+                    val ageSignalsState: AgeSignalsState = it.mAgeSignalsState
+                    ++ageSignalsState.mLastRetryCount >= retryType.retryMax
                 } ?: false
+                viewModel?.mAgeSignalsState?.mRetryDeadline = 0L
                 mNarradirControl?.retryAgeSignals(step, isMax)
             }
             .create()
@@ -52,8 +60,21 @@ class RetryCountdownDialogFragment: NarradirDialogFragmentBase() {
             val retryBtn: Button = (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE)
             retryBtn.isEnabled = false
 
+            val ageSignalsState: AgeSignalsState? = viewModel?.mAgeSignalsState
+            val timeNow: Long = SystemClock.elapsedRealtime()
+
+            if (ageSignalsState != null && ageSignalsState.mRetryDeadline == 0L) {
+                ageSignalsState.mRetryDeadline = timeNow + retryType.getCurrentWaitDurationMillis(ageSignalsState.mLastRetryCount)
+            }
+
+            val currentRemainingDurationMillis: Long = if (ageSignalsState == null) {
+                retryType.getCurrentWaitDurationMillis(retryCount = null)
+            } else {
+                (ageSignalsState.mRetryDeadline - timeNow).coerceAtLeast(minimumValue = 0L)
+            }
+
             mCountdownTimer = object : CountDownTimer(
-                retryType!!.getCurrentWaitDuration(viewModel?.mLastAgeSignalsRetryCount),
+                currentRemainingDurationMillis,
                 retryType.waitDurationStepMillis
             ) {
                 override fun onTick(millisUntilFinished: Long) {

@@ -15,4 +15,8 @@ object BundleHelper {
             args.getSerializable(key) as? T
         }
     }
+
+    inline fun <reified T : Serializable> requireSerializable(args: Bundle, key: String): T {
+        return requireNotNull(getSerializable<T>(args, key))
+    }
 }

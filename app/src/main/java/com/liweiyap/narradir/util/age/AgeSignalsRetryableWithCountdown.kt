@@ -9,7 +9,7 @@ enum class AgeSignalsRetryableWithCountdown(
     CLIENT_TRANSIENT_ERROR(waitDurationMillis = longArrayOf(5000L), waitDurationStepMillis = 1000L, retryMax = 3),
     INTERNAL_ERROR(waitDurationMillis = longArrayOf(5000L, 15000L, 60000L), waitDurationStepMillis = 1000L, retryMax = 3);
 
-    fun getCurrentWaitDuration(retryCount: Int?): Long {
+    fun getCurrentWaitDurationMillis(retryCount: Int?): Long {
         if (waitDurationMillis.isEmpty()) {
             throw RuntimeException(
                 "AgeSignalsRetryableWithCountdown::getCurrentWaitDuration(): " +
