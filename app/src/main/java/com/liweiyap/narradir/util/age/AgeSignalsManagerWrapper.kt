@@ -3,7 +3,6 @@ package com.liweiyap.narradir.util.age
 import android.content.Context
 import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
-import androidx.fragment.app.FragmentManager
 import com.google.android.play.agesignals.AgeSignalsAccessRequest
 import com.google.android.play.agesignals.AgeSignalsAccessResult
 import com.google.android.play.agesignals.AgeSignalsException
@@ -17,13 +16,6 @@ import com.google.android.play.agesignals.testing.FakeAgeSignalsManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.liweiyap.narradir.R
-import com.liweiyap.narradir.ui.DialogHelper
-import com.liweiyap.narradir.ui.age.ExitDialogFragment
-import com.liweiyap.narradir.ui.age.PiratedDialogFragment
-import com.liweiyap.narradir.ui.age.RetryCountdownDialogFragment
-import com.liweiyap.narradir.ui.age.RetryInfiniteDialogFragment
-import com.liweiyap.narradir.ui.age.UpdateDialogFragment
-import com.liweiyap.narradir.ui.age.VerificationReqDialogFragment
 
 class AgeSignalsManagerWrapper(
     applicationContext: Context,
@@ -41,11 +33,8 @@ class AgeSignalsManagerWrapper(
     private val mAgeSignalsState: AgeSignalsState = ageSignalsState
     private val mDoHidePiratedDialog: Boolean = doHidePiratedDialog
     private val mContext: Context = applicationContext
-    private var mFragmentManager: FragmentManager? = null
 
     init {
-        mFragmentManager = activity.supportFragmentManager
-
         initAgeSignalsManager()
 
         // Bug in Age Signals SDK causing memory leak.
@@ -66,7 +55,6 @@ class AgeSignalsManagerWrapper(
     }
 
     fun destroy() {
-        mFragmentManager = null
         mAgeSignalsManager = null
         mAccessRequest = null
         mRequest = null
@@ -163,13 +151,7 @@ class AgeSignalsManagerWrapper(
                         // visit the Play Store to resolve their status.
                         mAgeSignalsState.mInProgress = false
                         mIsShowingCountdown = false
-
-                        DialogHelper.showDialog(
-                            VerificationReqDialogFragment(),
-                            null,
-                            mFragmentManager,
-                            mContext.getString(R.string.age_signals_dialog_tag),
-                        )
+                        setPendingDialog(type = AgeSignalsDialogType.VERIFICATION_REQ, args = null)
                     }
                 }
             }
@@ -204,12 +186,7 @@ class AgeSignalsManagerWrapper(
                         mContext.getString(R.string.dialog_msg_key),
                         mContext.getString(R.string.underage_dialog_msg))
 
-                    DialogHelper.showDialog(
-                        ExitDialogFragment(),
-                        args,
-                        mFragmentManager,
-                        mContext.getString(R.string.age_signals_dialog_tag),
-                    )
+                    setPendingDialog(type = AgeSignalsDialogType.EXIT, args = args)
                 }
             }
             .addOnFailureListener { e ->
@@ -249,12 +226,7 @@ class AgeSignalsManagerWrapper(
                     mContext.getString(R.string.age_signals_step_enum_key),
                     step)
 
-                DialogHelper.showDialog(
-                    RetryInfiniteDialogFragment(),
-                    args,
-                    mFragmentManager,
-                    mContext.getString(R.string.age_signals_dialog_tag),
-                )
+                setPendingDialog(type = AgeSignalsDialogType.RETRY_INFINITE, args = args)
 
                 // if testing:
                 // updateUseCase()
@@ -297,12 +269,7 @@ class AgeSignalsManagerWrapper(
 
                 mIsShowingCountdown = !isRetryMax
 
-                DialogHelper.showDialog(
-                    if (isRetryMax) ExitDialogFragment() else RetryCountdownDialogFragment(),
-                    args,
-                    mFragmentManager,
-                    mContext.getString(R.string.age_signals_dialog_tag),
-                )
+                setPendingDialog(type = if (isRetryMax) AgeSignalsDialogType.EXIT else AgeSignalsDialogType.RETRY_COUNTDOWN, args = args)
             }
             /* non-retryable */
             AgeSignalsErrorCode.SDK_VERSION_OUTDATED -> {
@@ -313,12 +280,7 @@ class AgeSignalsManagerWrapper(
                     // Google Play's Task API is asynchronous
                     .addOnSuccessListener { info ->
                         if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
-                            DialogHelper.showDialog(
-                                UpdateDialogFragment(),
-                                null,
-                                mFragmentManager,
-                                mContext.getString(R.string.age_signals_dialog_tag),
-                            )
+                            setPendingDialog(type = AgeSignalsDialogType.UPDATE, args = null)
                         }
                     }
                     // types of exceptions found here:
@@ -330,12 +292,7 @@ class AgeSignalsManagerWrapper(
                 mIsShowingCountdown = false
 
                 if (!mDoHidePiratedDialog) {
-                    DialogHelper.showDialog(
-                        PiratedDialogFragment(),
-                        null,
-                        mFragmentManager,
-                        mContext.getString(R.string.age_signals_dialog_tag),
-                    )
+                    setPendingDialog(type = AgeSignalsDialogType.PIRATED, args = null)
                 }
             }
             // AgeSignalsErrorCode.DEVICE_NOT_SUPPORTED
@@ -344,6 +301,10 @@ class AgeSignalsManagerWrapper(
                 mIsShowingCountdown = false
             }
         }
+    }
+
+    private fun setPendingDialog(type: AgeSignalsDialogType, args: Bundle? = null) {
+        mAgeSignalsState.setPendingDialog(AgeSignalsDialogData(mType = type, mArgs = args))
     }
 
     private fun getDialogTitleFromAgeSignalsErrorCode(errorCode: Int): String? {

@@ -5,10 +5,18 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import com.liweiyap.narradir.ui.DialogHelper
 import com.liweiyap.narradir.ui.FullScreenActivity
+import com.liweiyap.narradir.ui.age.ExitDialogFragment
+import com.liweiyap.narradir.ui.age.PiratedDialogFragment
+import com.liweiyap.narradir.ui.age.RetryCountdownDialogFragment
+import com.liweiyap.narradir.ui.age.RetryInfiniteDialogFragment
+import com.liweiyap.narradir.ui.age.UpdateDialogFragment
+import com.liweiyap.narradir.ui.age.VerificationReqDialogFragment
 import com.liweiyap.narradir.util.FeatureSwitch
 import com.liweiyap.narradir.util.INarradirControl
 import com.liweiyap.narradir.util.NarradirViewModel
 import com.liweiyap.narradir.util.age.AgeSignalsManagerWrapper
+import com.liweiyap.narradir.util.age.AgeSignalsDialogData
+import com.liweiyap.narradir.util.age.AgeSignalsDialogType
 import com.liweiyap.narradir.util.age.AgeSignalsStep
 import com.liweiyap.narradir.util.audio.ClickSoundGenerator
 
@@ -23,6 +31,10 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
             // (could already have been resolved previously), and also duplicate dialogs might be shown.
             // Note: this must be done here rather than in the DialogFragment.
             DialogHelper.dismissDialog(supportFragmentManager, getString(R.string.age_signals_dialog_tag))
+        }
+
+        mViewModel.mAgeSignalsState.mPendingDialog.observe(this) { dialogData ->
+            showAgeSignalsDialog(data = dialogData)
         }
 
         mClickSoundGenerator = ClickSoundGenerator(this)
@@ -115,6 +127,30 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         mAgeSignalsManagerWrapper?.updateUseCase()
         mAgeSignalsManagerWrapper?.initAgeSignalsManager()
         return true
+    }
+
+    private fun showAgeSignalsDialog(data: AgeSignalsDialogData?) {
+        if (data == null) {
+            return
+        }
+
+        val dialog = when (data.mType) {
+            AgeSignalsDialogType.EXIT -> ExitDialogFragment()
+            AgeSignalsDialogType.PIRATED -> PiratedDialogFragment()
+            AgeSignalsDialogType.RETRY_COUNTDOWN -> RetryCountdownDialogFragment()
+            AgeSignalsDialogType.RETRY_INFINITE -> RetryInfiniteDialogFragment()
+            AgeSignalsDialogType.UPDATE -> UpdateDialogFragment()
+            AgeSignalsDialogType.VERIFICATION_REQ -> VerificationReqDialogFragment()
+        }
+
+        mViewModel.mAgeSignalsState.clearPendingDialog()
+
+        DialogHelper.showDialog(
+            dialog,
+            data.mArgs,
+            supportFragmentManager,
+            getString(R.string.age_signals_dialog_tag),
+        )
     }
 
     private var mClickSoundGenerator: ClickSoundGenerator? = null
