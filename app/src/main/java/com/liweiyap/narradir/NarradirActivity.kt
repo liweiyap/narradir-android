@@ -148,11 +148,11 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
 
         if ( !isOldRetryMax ||
              mAgeSignalsManagerWrapper == null ||
-             mAgeSignalsManagerWrapper!!.isUseCaseUpdated() ) {
+             mViewModel.mAgeSignalsState.isUseCaseUpdated() ) {
             return false
         }
 
-        mAgeSignalsManagerWrapper?.updateUseCase()
+        mViewModel.mAgeSignalsState.updateUseCase()
         mAgeSignalsManagerWrapper?.initAgeSignalsManager()
         return true
     }

@@ -25,9 +25,6 @@ class AgeSignalsManagerWrapper(
     private var mAgeSignalsManager: AgeSignalsManager? = null
     private var mRequest: AgeSignalsRequest? = null
 
-    private var mUseCase: AgeSignalsUseCase = AgeSignalsUseCase.RELEASE
-    private val mNewUseCase: AgeSignalsUseCase = AgeSignalsUseCase.RELEASE
-
     private val mAgeSignalsState: AgeSignalsState = ageSignalsState
     private val mDoHidePiratedDialog: Boolean = doHidePiratedDialog
     private val mContext: Context = applicationContext
@@ -49,23 +46,23 @@ class AgeSignalsManagerWrapper(
     }
 
     fun initAgeSignalsManager() {
-        if (mUseCase == AgeSignalsUseCase.RELEASE) {
+        if (mAgeSignalsState.mUseCase == AgeSignalsUseCase.RELEASE) {
             mAgeSignalsManager = AgeSignalsManagerFactory.create(mContext)
         }
         else {
             val fake = FakeAgeSignalsManager()
 
             val result = AgeSignalsAccessResult.builder()
-                .setAgeSignalsStatus(mUseCase.getStatus())
+                .setAgeSignalsStatus(mAgeSignalsState.mUseCase.getStatus())
                 .build()
             fake.setNextAgeSignalsAccessResult(result)
 
             val user = AgeSignalsResult.builder()
-                .setAgeLower(mUseCase.getAgeLower())
+                .setAgeLower(mAgeSignalsState.mUseCase.getAgeLower())
                 .build()
             fake.setNextAgeSignalsResult(user)
 
-            val errorCode: Int = mUseCase.getExceptionCode()
+            val errorCode: Int = mAgeSignalsState.mUseCase.getExceptionCode()
             if (errorCode != AgeSignalsErrorCode.NO_ERROR) {
                 val error = AgeSignalsException(errorCode)
                 fake.setNextRequestAgeSignalsAccessException(error)
@@ -75,14 +72,6 @@ class AgeSignalsManagerWrapper(
             // for testing: wrap the FakeAgeSignalsManager in a DelayedFakeAgeSignalsManager
             mAgeSignalsManager = fake
         }
-    }
-
-    fun isUseCaseUpdated(): Boolean {
-        return (mUseCase == mNewUseCase)
-    }
-
-    fun updateUseCase() {
-        mUseCase = mNewUseCase
     }
 
     fun requestAgeSignals(activity: FragmentActivity, isRetryMax: Boolean) {

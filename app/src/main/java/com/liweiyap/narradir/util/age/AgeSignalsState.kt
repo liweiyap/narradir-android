@@ -14,6 +14,9 @@ class AgeSignalsState {
     var mLastRetryCount: Int = 0
     var mRetryDeadline: Long = 0L
 
+    var mUseCase: AgeSignalsUseCase = AgeSignalsUseCase.RELEASE
+    val mNewUseCase: AgeSignalsUseCase = AgeSignalsUseCase.RELEASE
+
     private val mPendingDialogLiveData = MutableLiveData<AgeSignalsDialogData?>(null)
 
     fun setPendingDialog(data: AgeSignalsDialogData) {
@@ -26,5 +29,13 @@ class AgeSignalsState {
 
     fun canRetry(): Boolean {
         return mRetryDeadline <= SystemClock.elapsedRealtime()
+    }
+
+    fun isUseCaseUpdated(): Boolean {
+        return (mUseCase == mNewUseCase)
+    }
+
+    fun updateUseCase() {
+        mUseCase = mNewUseCase
     }
 }
