@@ -8,4 +8,5 @@ interface INarradirControl {
     fun navigateAwayFromApp()
     fun retryAgeSignals(step: AgeSignalsStep?, isMax: Boolean)
     fun onAgeSignalsVerificationNavigationFailed()
+    fun onDialogDismissed()
 }

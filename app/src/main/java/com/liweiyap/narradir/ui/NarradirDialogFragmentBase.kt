@@ -1,6 +1,7 @@
 package com.liweiyap.narradir.ui
 
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
 import androidx.appcompat.app.AlertDialog
@@ -9,6 +10,7 @@ import androidx.fragment.app.DialogFragment
 import com.liweiyap.narradir.util.INarradirControl
 import com.liweiyap.narradir.util.NarradirViewModel
 import com.liweiyap.narradir.util.SafeNavigator
+import com.liweiyap.narradir.util.Scheduler
 
 abstract class NarradirDialogFragmentBase: DialogFragment() {
     override fun onAttach(context: Context) {
@@ -36,6 +38,17 @@ abstract class NarradirDialogFragmentBase: DialogFragment() {
 
         (dialog as? AlertDialog)?.let {
             DialogHelper.applyActionButtonTextColors(requireContext(), it)
+        }
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+
+        // Defer the callback so that FragmentManager can process the dialog's
+        // dismissal transaction before attempting to show another dialog.
+        // Relevant e.g. for action button presses showing a new dialog.
+        Scheduler.post {
+            mNarradirControl?.onDialogDismissed()
         }
     }
 

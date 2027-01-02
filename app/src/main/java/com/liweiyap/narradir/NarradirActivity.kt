@@ -3,6 +3,7 @@ package com.liweiyap.narradir
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.viewModels
+import androidx.fragment.app.DialogFragment
 import com.liweiyap.narradir.ui.DialogHelper
 import com.liweiyap.narradir.ui.FullScreenActivity
 import com.liweiyap.narradir.ui.age.ExitDialogFragment
@@ -78,10 +79,18 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
             // prevents a new request whilst a dialog is waiting to be displayed
             mViewModel.mAgeSignalsState.mPendingDialog.value == null &&
             // prevents a new request whilst a dialog is already displayed
-            !isShowingAgeSignalsDialog()
+            getExistingAgeSignalsDialog() == null
         ) {
             mAgeSignalsManagerWrapper!!.requestAgeSignals(activity = this, isRetryMax = false)
         }
+    }
+
+    override fun onResumeFragments() {
+        super.onResumeFragments()
+
+        // Retry presenting a pending dialog now that FragmentManager is ready to execute transactions
+        // (e.g. after Activity recreation or returning from the background).
+        onDialogDismissed()
     }
 
     override fun getViewModel(): NarradirViewModel {
@@ -121,6 +130,12 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         mAgeSignalsManagerWrapper?.handlePlayStoreNavigationFailure()
     }
 
+    override fun onDialogDismissed() {
+        // A pending dialog may have been deferred because another dialog was still showing.
+        // Try presenting it again after the previous dialog has been dismissed.
+        showAgeSignalsDialog(data = mViewModel.mAgeSignalsState.mPendingDialog.value)
+    }
+
     // test:
     // - countdown type -> another countdown type
     // - countdown -> retry without countdown
@@ -143,7 +158,7 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
     }
 
     private fun showAgeSignalsDialog(data: AgeSignalsDialogData?) {
-        if (data == null) {
+        if (data == null || !isSafeToShowAgeSignalsDialog()) {
             return
         }
 
@@ -156,18 +171,30 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
             AgeSignalsDialogType.VERIFICATION_REQ -> VerificationReqDialogFragment()
         }
 
-        mViewModel.mAgeSignalsState.clearPendingDialog()
-
         DialogHelper.showDialog(
             dialog,
             data.mArgs,
             supportFragmentManager,
             getString(R.string.age_signals_dialog_tag),
         )
+
+        // Order is important -- DialogFragment.show() _schedules_ the transaction.
+        mViewModel.mAgeSignalsState.clearPendingDialog()
     }
 
-    private fun isShowingAgeSignalsDialog(): Boolean {
-        return supportFragmentManager.findFragmentByTag(getString(R.string.age_signals_dialog_tag)) != null
+    private fun isSafeToShowAgeSignalsDialog(): Boolean {
+        // FragmentManager cannot safely execute transactions after state has been saved (throws IllegalStateException).
+        return !supportFragmentManager.isStateSaved &&
+            // Avoid displaying a duplicate dialog.
+            // If pending, keep the dialog so that it can be presented later.
+            (getExistingAgeSignalsDialog()?.dialog?.isShowing != true)
+    }
+
+    private fun getExistingAgeSignalsDialog(): DialogFragment? {
+        return DialogHelper.getExistingDialog(
+            fragmentManager = supportFragmentManager,
+            tag = getString(R.string.age_signals_dialog_tag),
+        )
     }
 
     private var mClickSoundGenerator: ClickSoundGenerator? = null

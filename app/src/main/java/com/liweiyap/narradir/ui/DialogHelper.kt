@@ -43,6 +43,10 @@ object DialogHelper {
         }
     }
 
+    fun getExistingDialog(fragmentManager: FragmentManager?, tag: String?): DialogFragment? {
+        return fragmentManager?.findFragmentByTag(tag) as? DialogFragment
+    }
+
     /**
      * Quick and dirty way to change button text colour without messing with font, ripple pattern, background colour, etc.
      * (easier than XML)
