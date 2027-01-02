@@ -290,6 +290,7 @@
     <string name="api_not_available_dialog_msg">%s\n\nUpdate the Google Play Store and then retry.</string>
     <string name="playstore_not_found_dialog_title">Play Store not found</string>
     <string name="playstore_not_found_dialog_msg">%s\n\nInstall or enable the Google Play Store, and then retry.</string>
+    <string name="playstore_not_found_dialog_msg_short">Try again later.</string>
     <string name="network_error_dialog_title">Network error</string>
     <string name="network_error_dialog_msg">%s\n\nCheck the network connection and then retry.</string>
     <string name="playsvcs_not_found_dialog_title">Play Services not found</string>

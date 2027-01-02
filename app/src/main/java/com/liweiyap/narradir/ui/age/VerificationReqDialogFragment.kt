@@ -17,7 +17,10 @@ class VerificationReqDialogFragment: NarradirDialogFragmentBase() {
             .setMessage(getString(R.string.verify_req_dialog_msg))
             .setPositiveButton(getString(R.string.playstore_link_button_text)) { _, _ ->
                 mNarradirControl?.playClickSound()
-                navigateToPlayStore()
+
+                if (!navigateToPlayStore()) {
+                    mNarradirControl?.onAgeSignalsVerificationNavigationFailed()
+                }
                 // dialog auto-dismissed
             }
             .create()
@@ -26,9 +29,16 @@ class VerificationReqDialogFragment: NarradirDialogFragmentBase() {
         return dialog
     }
 
-    private fun navigateToPlayStore() {
-        SafeNavigator.navigateWithResult {
-            val appIntent: Intent? = requireActivity().packageManager.getLaunchIntentForPackage("com.android.vending")
+    private fun navigateToPlayStore(): Boolean {
+        return SafeNavigator.navigateWithResult {
+            val appIntent = try {
+                requireActivity().packageManager.getLaunchIntentForPackage("com.android.vending")
+            }
+            catch (e: Exception) {
+                e.printStackTrace()
+                null
+            }
+
             if (appIntent == null) {
                 // Play Store unavailable; optionally open in browser
                 val browserIntent = Intent(Intent.ACTION_VIEW, "https://play.google.com/store".toUri())

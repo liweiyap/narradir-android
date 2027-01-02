@@ -117,6 +117,10 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         }
     }
 
+    override fun onAgeSignalsVerificationNavigationFailed() {
+        mAgeSignalsManagerWrapper?.handlePlayStoreNavigationFailure()
+    }
+
     // test:
     // - countdown type -> another countdown type
     // - countdown -> retry without countdown

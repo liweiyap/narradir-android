@@ -7,4 +7,5 @@ interface INarradirControl {
     fun playClickSound()
     fun navigateAwayFromApp()
     fun retryAgeSignals(step: AgeSignalsStep?, isMax: Boolean)
+    fun onAgeSignalsVerificationNavigationFailed()
 }

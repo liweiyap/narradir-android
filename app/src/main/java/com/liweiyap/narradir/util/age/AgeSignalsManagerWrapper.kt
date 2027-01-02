@@ -298,6 +298,21 @@ class AgeSignalsManagerWrapper(
         }
     }
 
+    fun handlePlayStoreNavigationFailure() {
+        mAgeSignalsState.mInProgress = false
+        mAgeSignalsState.mIsResolved = true
+
+        val args = Bundle()
+        args.putString(
+            mContext.getString(R.string.dialog_title_key),
+            mContext.getString(R.string.playstore_not_found_dialog_title))
+        args.putString(
+            mContext.getString(R.string.dialog_msg_key),
+            mContext.getString(R.string.playstore_not_found_dialog_msg_short))
+
+        setPendingDialog(type = AgeSignalsDialogType.EXIT, args = args)
+    }
+
     private fun setPendingDialog(type: AgeSignalsDialogType, args: Bundle? = null) {
         mAgeSignalsState.setPendingDialog(AgeSignalsDialogData(mType = type, mArgs = args))
     }
