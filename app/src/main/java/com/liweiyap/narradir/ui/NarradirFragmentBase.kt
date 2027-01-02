@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.annotation.IdRes
 
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 
 import com.liweiyap.narradir.util.INarradirControl
 import com.liweiyap.narradir.util.NarradirViewModel
@@ -49,6 +50,5 @@ abstract class NarradirFragmentBase: Fragment() {
     protected var mNarradirControl: INarradirControl? = null
         private set
 
-    protected val viewModel: NarradirViewModel?
-        get() = mNarradirControl?.getViewModel()
+    protected val viewModel: NarradirViewModel by activityViewModels()
 }

@@ -62,21 +62,16 @@ class SettingsBackgroundFragment: NarradirFragmentBase() {
         // init background sounds and background sound setters
         // ----------------------------------------------------------------------
 
-        if (viewModel == null) {
-            backgroundSoundNoneButton.performClick()
-        }
-        else {
-            // does not look elegant but it's safe because resource ID integers are non-constant from Gradle version >4.
-            when (viewModel!!.mBackgroundSoundName) {
-                getString(R.string.backgroundsound_cards) -> backgroundSoundCardsButton.performClick()
-                getString(R.string.backgroundsound_crickets) -> backgroundSoundCricketsButton.performClick()
-                getString(R.string.backgroundsound_fireplace) -> backgroundSoundFireplaceButton.performClick()
-                getString(R.string.backgroundsound_rain) -> backgroundSoundRainButton.performClick()
-                getString(R.string.backgroundsound_rainforest) -> backgroundSoundRainforestButton.performClick()
-                getString(R.string.backgroundsound_rainstorm) -> backgroundSoundRainstormButton.performClick()
-                getString(R.string.backgroundsound_wolves) -> backgroundSoundWolvesButton.performClick()
-                else -> backgroundSoundNoneButton.performClick()
-            }
+        // does not look elegant but it's safe because resource ID integers are non-constant from Gradle version >4.
+        when (viewModel.mBackgroundSoundName) {
+            getString(R.string.backgroundsound_cards) -> backgroundSoundCardsButton.performClick()
+            getString(R.string.backgroundsound_crickets) -> backgroundSoundCricketsButton.performClick()
+            getString(R.string.backgroundsound_fireplace) -> backgroundSoundFireplaceButton.performClick()
+            getString(R.string.backgroundsound_rain) -> backgroundSoundRainButton.performClick()
+            getString(R.string.backgroundsound_rainforest) -> backgroundSoundRainforestButton.performClick()
+            getString(R.string.backgroundsound_rainstorm) -> backgroundSoundRainstormButton.performClick()
+            getString(R.string.backgroundsound_wolves) -> backgroundSoundWolvesButton.performClick()
+            else -> backgroundSoundNoneButton.performClick()
         }
 
         backgroundSoundNoneButton.addOnClickObserver { selectBackgroundSound(getString(R.string.backgroundsound_none)) }
@@ -143,7 +138,7 @@ class SettingsBackgroundFragment: NarradirFragmentBase() {
     override fun onPause() {
         super.onPause()
 
-        viewModel?.savePreferences()
+        viewModel.savePreferences()
         mBackgroundSoundTestMediaPlayer?.pause()
     }
 
@@ -161,14 +156,10 @@ class SettingsBackgroundFragment: NarradirFragmentBase() {
     }
 
     private fun addSoundToPlayOnButtonClick(btn: IObserverListener?, isVolumeControl: Boolean) {
-        if (viewModel == null) {
-            return
-        }
-
         btn?.addOnClickObserver {
             mBackgroundSoundTestMediaPlayer?.let {
                 if (isVolumeControl) {
-                    it.setVolume(viewModel!!.mBackgroundSoundVolume)
+                    it.setVolume(viewModel.mBackgroundSoundVolume)
                 }
                 else {
                     stopBackgroundSound()
@@ -180,17 +171,15 @@ class SettingsBackgroundFragment: NarradirFragmentBase() {
     }
 
     private fun selectBackgroundSound(sound: String) {
-        viewModel?.mBackgroundSoundName = sound
+        viewModel.mBackgroundSoundName = sound
     }
 
     private fun playBackgroundSound(sound: String) {
-        if ( (viewModel == null) || (mBackgroundSoundTestMediaPlayer == null) ) {
-            return
+        mBackgroundSoundTestMediaPlayer?.let {
+            it.play(res = sound, volume = viewModel.mBackgroundSoundVolume, listener = null)
+            requireActivity().window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            showSnackbar()
         }
-
-        mBackgroundSoundTestMediaPlayer!!.play(res = sound, volume = viewModel!!.mBackgroundSoundVolume, listener = null)
-        requireActivity().window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        showSnackbar()
     }
 
     private fun stopBackgroundSound() {
@@ -202,27 +191,27 @@ class SettingsBackgroundFragment: NarradirFragmentBase() {
     }
 
     private fun displayVolume() {
-        viewModel?.let {
+        viewModel.let {
             mVolumeControlLayoutValueTextView?.text = (it.mBackgroundSoundVolume * 10).roundToInt().toString()
         }
     }
 
     private fun increaseVolume() {
-        viewModel?.let {
+        viewModel.let {
             it.mBackgroundSoundVolume = (it.mBackgroundSoundVolume + 0.1F).coerceAtMost(maximumValue = 1F)
             displayVolume()
         }
     }
 
     private fun decreaseVolume() {
-        viewModel?.let {
+        viewModel.let {
             it.mBackgroundSoundVolume = (it.mBackgroundSoundVolume - 0.1F).coerceAtLeast(minimumValue = 0F)
             displayVolume()
         }
     }
 
     private fun showSnackbar() {
-        if ( (viewModel == null) || (viewModel!!.mDoHideBackgroundSoundHint) ) {
+        if (viewModel.mDoHideBackgroundSoundHint) {
             return
         }
 
@@ -232,7 +221,7 @@ class SettingsBackgroundFragment: NarradirFragmentBase() {
                 message = getString(R.string.backgroundsound_mute_notification),
                 duration = BaseTransientBottomBar.LENGTH_SHORT,
                 actionMessage = getString(R.string.acknowledge_button_text).uppercase(),
-                actionCallback = { viewModel!!.mDoHideBackgroundSoundHint = true },
+                actionCallback = { viewModel.mDoHideBackgroundSoundHint = true },
                 flags = EnumSet.of(SnackbarBuilderFlag.SHOW_ABOVE_XY, SnackbarBuilderFlag.ACTION_DISMISSABLE))
         }
         catch (e: Exception) {

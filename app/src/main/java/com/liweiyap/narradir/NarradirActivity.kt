@@ -93,10 +93,6 @@ class NarradirActivity: FullScreenActivity(), INarradirControl {
         onDialogDismissed()
     }
 
-    override fun getViewModel(): NarradirViewModel {
-        return mViewModel
-    }
-
     override fun playClickSound() {
         mClickSoundGenerator?.playClickSound()
     }

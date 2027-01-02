@@ -57,8 +57,7 @@ class PlayIntroductionFragment: NarradirFragmentBase() {
             // App started from the background with PlayIntroductionFragment.
             // Destroy, so that audio will not already be playing from the get-go.
             destroy()
-
-            introSegmentArrayList = ArrayList()
+            return
         }
 
         view.findViewById<View>(R.id.gameTitleAvalonTextView).visibility = if (isStartedFromAvalon) View.VISIBLE else View.INVISIBLE
@@ -68,40 +67,35 @@ class PlayIntroductionFragment: NarradirFragmentBase() {
         // initialise and prepare audio players
         // ----------------------------------------------------------------------
 
-        if (viewModel == null) {
-            destroy()
-        }
-        else {
-            mAudioPlayer = IntroAudioPlayer(
-                requireContext(),
-                introSegmentArrayList, viewModel!!.mPauseDurationInMilliSecs, viewModel!!.mNarrationVolume,
-                viewModel!!.mBackgroundSoundName, viewModel!!.mBackgroundSoundVolume)
+        mAudioPlayer = IntroAudioPlayer(
+            requireContext(),
+            introSegmentArrayList, viewModel.mPauseDurationInMilliSecs, viewModel.mNarrationVolume,
+            viewModel.mBackgroundSoundName, viewModel.mBackgroundSoundVolume)
 
-            mAudioPlayer!!.addExoPlayerListener(object: Player.Listener {
-                override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: @Player.DiscontinuityReason Int) {
-                    if (reason != Player.DISCONTINUITY_REASON_AUTO_TRANSITION) {
-                        return
-                    }
-
-                    val newWindowType: IntroAudioPlayerSegment = mAudioPlayer!!.getExoPlayerCurrentMediaItemType()
-                    if (newWindowType is IntroAudioPlayerSegment.Narration) {
-                        switchCurrentDisplayedCharacterImage(resName = introSegmentArrayList[newWindowType.mIntroSegmentIndex])
-                        switchCurrentDisplayedSubtitle(resName = introSegmentArrayList[newWindowType.mIntroSegmentIndex])
-                    }
-                    else if ( (newWindowType is IntroAudioPlayerSegment.Pause) &&
-                              (!newWindowType.isMinimumDuration()) )
-                    {
-                        mCurrentDisplayedIntroSegmentTextView?.text = TimeDisplay.longFormat(resources = resources, sec = newWindowType.mRemainingDurationInMilliSecs / 1000)
-                    }
+        mAudioPlayer!!.addExoPlayerListener(object: Player.Listener {
+            override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: @Player.DiscontinuityReason Int) {
+                if (reason != Player.DISCONTINUITY_REASON_AUTO_TRANSITION) {
+                    return
                 }
 
-                override fun onPlaybackStateChanged(playbackState: @Player.State Int) {
-                    if (playbackState == Player.STATE_ENDED) {
-                        destroy()
-                    }
+                val newWindowType: IntroAudioPlayerSegment = mAudioPlayer!!.getExoPlayerCurrentMediaItemType()
+                if (newWindowType is IntroAudioPlayerSegment.Narration) {
+                    switchCurrentDisplayedCharacterImage(resName = introSegmentArrayList[newWindowType.mIntroSegmentIndex])
+                    switchCurrentDisplayedSubtitle(resName = introSegmentArrayList[newWindowType.mIntroSegmentIndex])
                 }
-            })
-        }
+                else if ( (newWindowType is IntroAudioPlayerSegment.Pause) &&
+                          (!newWindowType.isMinimumDuration()) )
+                {
+                    mCurrentDisplayedIntroSegmentTextView?.text = TimeDisplay.longFormat(resources = resources, sec = newWindowType.mRemainingDurationInMilliSecs / 1000)
+                }
+            }
+
+            override fun onPlaybackStateChanged(playbackState: @Player.State Int) {
+                if (playbackState == Player.STATE_ENDED) {
+                    destroy()
+                }
+            }
+        })
 
         // ----------------------------------------------------------------------
         // navigation bar (of fragment, not of phone)

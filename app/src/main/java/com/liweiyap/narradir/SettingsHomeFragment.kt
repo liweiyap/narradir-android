@@ -90,13 +90,9 @@ class SettingsHomeFragment: NarradirFragmentBase() {
     override fun onResume() {
         super.onResume()
 
-        if (viewModel == null) {
-            return
-        }
-
-        mNarrationSettingsLayout?.setValue("Vol ${(viewModel!!.mNarrationVolume * 10).roundToInt()}")
-        mBackgroundSettingsLayout?.setValue("${viewModel!!.mBackgroundSoundName}, Vol ${(viewModel!!.mBackgroundSoundVolume * 10).roundToInt()}")
-        mRoleTimerSettingsLayout?.setValue(TimeDisplay.shortFormat(msec = viewModel!!.mPauseDurationInMilliSecs))
+        mNarrationSettingsLayout?.setValue("Vol ${(viewModel.mNarrationVolume * 10).roundToInt()}")
+        mBackgroundSettingsLayout?.setValue("${viewModel.mBackgroundSoundName}, Vol ${(viewModel.mBackgroundSoundVolume * 10).roundToInt()}")
+        mRoleTimerSettingsLayout?.setValue(TimeDisplay.shortFormat(msec = viewModel.mPauseDurationInMilliSecs))
     }
 
     override fun onDestroyView() {

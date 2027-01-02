@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.appcompat.app.AlertDialog
 import androidx.core.net.toUri
 import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.activityViewModels
 import com.liweiyap.narradir.util.INarradirControl
 import com.liweiyap.narradir.util.NarradirViewModel
 import com.liweiyap.narradir.util.SafeNavigator
@@ -70,6 +71,5 @@ abstract class NarradirDialogFragmentBase: DialogFragment() {
     protected var mNarradirControl: INarradirControl? = null
         private set
 
-    protected val viewModel: NarradirViewModel?
-        get() = mNarradirControl?.getViewModel()
+    protected val viewModel: NarradirViewModel by activityViewModels()
 }

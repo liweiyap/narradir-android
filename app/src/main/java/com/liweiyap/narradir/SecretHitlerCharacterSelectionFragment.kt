@@ -108,7 +108,7 @@ class SecretHitlerCharacterSelectionFragment: NarradirFragmentBase() {
     }
 
     private fun navigateToAvalonCharacterSelectionFragment() {
-        viewModel?.saveAvalonLastSelected()
+        viewModel.saveAvalonLastSelected()
 
         navigateToFragment(resId = R.id.actionSecretHitlerToAvalon)
     }
@@ -155,9 +155,9 @@ class SecretHitlerCharacterSelectionFragment: NarradirFragmentBase() {
             throw RuntimeException("SecretHitlerCharacterSelectionFragment::savePreferences(): mSecretHitlerControlGroup is NULL")
         }
 
-        viewModel?.mSecretHitlerExpectedGoodTotal = mSecretHitlerControlGroup!!.expectedGoodTotal
-        viewModel?.mSecretHitlerExpectedEvilTotal = mSecretHitlerControlGroup!!.expectedEvilTotal
-        viewModel?.savePreferences()
+        viewModel.mSecretHitlerExpectedGoodTotal = mSecretHitlerControlGroup!!.expectedGoodTotal
+        viewModel.mSecretHitlerExpectedEvilTotal = mSecretHitlerControlGroup!!.expectedEvilTotal
+        viewModel.savePreferences()
     }
 
     private fun applyPreferences() {
@@ -165,7 +165,7 @@ class SecretHitlerCharacterSelectionFragment: NarradirFragmentBase() {
             throw RuntimeException("SecretHitlerCharacterSelectionFragment::applyPreferences(): mSecretHitlerControlGroup is NULL")
         }
 
-        viewModel?.let {
+        viewModel.let {
             mSecretHitlerControlGroup!!.selectPlayerNumberButton(playerNumber = it.mSecretHitlerExpectedGoodTotal + it.mSecretHitlerExpectedEvilTotal)
         }
     }

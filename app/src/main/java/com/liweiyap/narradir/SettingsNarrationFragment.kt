@@ -64,7 +64,7 @@ class SettingsNarrationFragment: NarradirFragmentBase() {
 
     override fun onPause() {
         super.onPause()
-        viewModel?.savePreferences()
+        viewModel.savePreferences()
     }
 
     override fun onDestroyView() {
@@ -73,20 +73,20 @@ class SettingsNarrationFragment: NarradirFragmentBase() {
     }
 
     private fun displayVolume() {
-        viewModel?.let {
+        viewModel.let {
             mVolumeControlLayoutValueTextView?.text = (it.mNarrationVolume * 10).roundToInt().toString()
         }
     }
 
     private fun increaseVolume() {
-        viewModel?.let {
+        viewModel.let {
             it.mNarrationVolume = (it.mNarrationVolume + 0.1F).coerceAtMost(maximumValue = 1F)
             displayVolume()
         }
     }
 
     private fun decreaseVolume() {
-        viewModel?.let {
+        viewModel.let {
             it.mNarrationVolume = (it.mNarrationVolume - 0.1F).coerceAtLeast(minimumValue = 0F)
             displayVolume()
         }

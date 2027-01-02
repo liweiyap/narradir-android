@@ -62,7 +62,7 @@ class PiratedDialogFragment: NarradirDialogFragmentBase() {
 
     private fun updateHideState() {
         if (mCheckbox != null) {
-            viewModel?.mDoHidePiratedDialog = mCheckbox!!.isChecked
+            viewModel.mDoHidePiratedDialog = mCheckbox!!.isChecked
         }
     }
 

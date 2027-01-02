@@ -63,7 +63,7 @@ class SettingsRoleTimerFragment: NarradirFragmentBase() {
 
     override fun onPause() {
         super.onPause()
-        viewModel?.savePreferences()
+        viewModel.savePreferences()
     }
 
     override fun onDestroyView() {
@@ -72,20 +72,20 @@ class SettingsRoleTimerFragment: NarradirFragmentBase() {
     }
 
     private fun displayPauseDuration() {
-        viewModel?.let {
+        viewModel.let {
             mPauseControlLayoutValueTextView?.text = (it.mPauseDurationInMilliSecs / 1000).toString()
         }
     }
 
     private fun increasePauseDuration() {
-        viewModel?.let {
+        viewModel.let {
             it.mPauseDurationInMilliSecs = (it.mPauseDurationInMilliSecs + IntroAudioPlayer.sPauseInterval).coerceAtMost(mMaxPauseDurationInMilliSecs)
             displayPauseDuration()
         }
     }
 
     private fun decreasePauseDuration() {
-        viewModel?.let {
+        viewModel.let {
             it.mPauseDurationInMilliSecs = (it.mPauseDurationInMilliSecs - IntroAudioPlayer.sPauseInterval).coerceAtLeast(mMinPauseDurationInMilliSecs)
             displayPauseDuration()
         }

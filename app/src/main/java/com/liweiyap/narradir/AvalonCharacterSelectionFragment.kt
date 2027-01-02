@@ -37,7 +37,7 @@ class AvalonCharacterSelectionFragment: NarradirFragmentBase() {
 
         gameSwitcherButton.text = getString(R.string.game_switcher_button_secrethitler)
         gameSwitcherButton.addOnClickObserver { navigateToSecretHitlerCharacterSelectionFragment() }
-        if ( (viewModel != null) && (!viewModel!!.isAvalonLastSelected) ) {
+        if (!viewModel.isAvalonLastSelected) {
             gameSwitcherButton.performClick()
         }
 
@@ -125,7 +125,7 @@ class AvalonCharacterSelectionFragment: NarradirFragmentBase() {
     }
 
     private fun navigateToSecretHitlerCharacterSelectionFragment() {
-        viewModel?.saveSecretHitlerLastSelected()
+        viewModel.saveSecretHitlerLastSelected()
 
         navigateToFragment(resId = R.id.actionAvalonToSecretHitler)
     }
@@ -208,14 +208,14 @@ class AvalonCharacterSelectionFragment: NarradirFragmentBase() {
                     "Checked state of Assassin should be identical to that of Merlin")
         }
 
-        viewModel?.mAvalonExpectedGoodTotal = mAvalonControlGroup!!.expectedGoodTotal
-        viewModel?.mAvalonExpectedEvilTotal = mAvalonControlGroup!!.expectedEvilTotal
-        viewModel?.mIsMerlinChecked = mAvalonControlGroup!!.getCharacter(AvalonCharacterName.MERLIN).isChecked
-        viewModel?.mIsPercivalChecked = mAvalonControlGroup!!.getCharacter(AvalonCharacterName.PERCIVAL).isChecked
-        viewModel?.mIsMorganaChecked = mAvalonControlGroup!!.getCharacter(AvalonCharacterName.MORGANA).isChecked
-        viewModel?.mIsMordredChecked = mAvalonControlGroup!!.getCharacter(AvalonCharacterName.MORDRED).isChecked
-        viewModel?.mIsOberonChecked = mAvalonControlGroup!!.getCharacter(AvalonCharacterName.OBERON).isChecked
-        viewModel?.savePreferences()
+        viewModel.mAvalonExpectedGoodTotal = mAvalonControlGroup!!.expectedGoodTotal
+        viewModel.mAvalonExpectedEvilTotal = mAvalonControlGroup!!.expectedEvilTotal
+        viewModel.mIsMerlinChecked = mAvalonControlGroup!!.getCharacter(AvalonCharacterName.MERLIN).isChecked
+        viewModel.mIsPercivalChecked = mAvalonControlGroup!!.getCharacter(AvalonCharacterName.PERCIVAL).isChecked
+        viewModel.mIsMorganaChecked = mAvalonControlGroup!!.getCharacter(AvalonCharacterName.MORGANA).isChecked
+        viewModel.mIsMordredChecked = mAvalonControlGroup!!.getCharacter(AvalonCharacterName.MORDRED).isChecked
+        viewModel.mIsOberonChecked = mAvalonControlGroup!!.getCharacter(AvalonCharacterName.OBERON).isChecked
+        viewModel.savePreferences()
     }
 
     private fun applyPreferences() {
@@ -225,7 +225,7 @@ class AvalonCharacterSelectionFragment: NarradirFragmentBase() {
             return
         }
 
-        viewModel?.let {
+        viewModel.let {
             mAvalonControlGroup!!.selectPlayerNumberButton(playerNumber = it.mAvalonExpectedGoodTotal + it.mAvalonExpectedEvilTotal)
 
             // default: Merlin is checked
